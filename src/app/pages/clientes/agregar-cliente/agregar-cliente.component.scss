@@ -1,0 +1,260 @@
+@import '../../formulario-admin';
+
+.input-sleek {
+  position: relative;
+}
+
+.input-sleek .sleek-control {
+  width: 100%;
+}
+
+.input-sleek--eye-right .sleek-control {
+  padding-right: 46px;
+}
+
+.eyeButton {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.eyeButton--right {
+  right: 12px;
+  left: auto;
+}
+
+.eyeButton i {
+  font-size: 15px;
+}
+
+.pwd-validate {
+  margin-top: 6px;
+  font-size: 12px;
+  font-family: 'Poppins', sans-serif;
+  line-height: 1.35;
+}
+
+.pwd-validate__bad {
+  color: #ff3b5c;
+}
+
+.pwd-validate__ok {
+  color: #25d366;
+}
+
+.pwd-validate {
+  margin-top: 6px;
+}
+
+.pwd-validate__line {
+  font-size: 12px;
+  font-family: 'Poppins', sans-serif;
+  line-height: 1.35;
+}
+
+.pwd-validate__bad {
+  color: #ff3b5c;
+}
+
+.pwd-validate__ok {
+  color: #25d366;
+}
+
+.pwd-validate {
+  margin-top: 6px;
+}
+
+.pwd-hint {
+  font-size: 12px;
+  font-family: 'Poppins', sans-serif;
+  line-height: 1.35;
+}
+
+.pwd-hint--bad {
+  color: #ff3b5c;
+}
+
+.pwd-hint--ok {
+  color: #25d366;
+}
+
+.pwd-hint--swap {
+  animation: hintSwap 180ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes hintSwap {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+
+
+
+.perm-view {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+/* ====== CARD ====== */
+.perm-module {
+  background: #0d121d;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ====== HEADER ====== */
+.perm-module__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.perm-module__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.perm-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ff1a5b, #e40041);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.perm-meta {
+  min-width: 0;
+}
+
+.perm-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.perm-sub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ====== BODY ====== */
+.perm-module__body {
+  margin-top: 14px;
+}
+
+.perm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ====== CHIP ====== */
+.perm-chip {
+  position: relative;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  font-family: 'Poppins', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.perm-chip:hover {
+  background: rgba(255, 26, 91, 0.12);
+  border-color: rgba(255, 26, 91, 0.35);
+}
+
+.perm-chip.is-on {
+  background: rgba(255, 26, 91, 0.18);
+  border-color: #ff1a5b;
+  color: #ffffff;
+}
+
+.perm-chip__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff1a5b;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.perm-chip.is-on .perm-chip__dot {
+  opacity: 1;
+}
+
+/* ====== EMPTY ====== */
+.perm-empty {
+  padding: 10px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  text-align: center;
+  margin-top: 10px;
+}
+
+/* ====== RESPONSIVE ====== */
+
+/* Tablets */
+@media (max-width: 1200px) {
+  .perm-view {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .perm-view {
+    grid-template-columns: 1fr;
+  }
+
+  .perm-module {
+    padding: 12px;
+  }
+
+  .perm-badge {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .perm-title {
+    font-size: 13px;
+  }
+}

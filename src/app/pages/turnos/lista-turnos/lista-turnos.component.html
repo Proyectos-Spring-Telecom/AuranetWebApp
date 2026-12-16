@@ -1,0 +1,1374 @@
+<div class="container-fluid ap-page" [@fadeInRight]>
+
+    <!-- ================= Encabezado ================= -->
+    <section class="ap-hero mb-4">
+        <span class="ap-corner tl">A<br>♠</span><span class="ap-corner br">A<br>♠</span>
+        <div class="row g-4 align-items-center">
+            <div class="col-12 col-xl-7">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <div class="ap-hero-icon"><i class="fas fa-clock"></i></div>
+                    <div class="min-w-0 flex-grow-1">
+                        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+                            <span><i class="fas fa-cash-register"></i>Operación</span><i
+                                class="fas fa-chevron-right sep"></i><span class="now">Turnos</span>
+                        </nav>
+                        <h1 class="ap-title mb-1">Administración De Turnos</h1>
+                        <p class="ap-sub mb-0">Control de los turnos de caja: apertura, efectivo, cortes y cierre</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-xl-5">
+                <div class="row g-2 g-sm-3">
+                    <div class="col-4"><app-stat-card label="Registrados" icon="fas fa-database" tone="red"
+                            [value]="totalRegistros"></app-stat-card></div>
+                    <div class="col-4"><app-stat-card label="Turnos Activos" icon="fas fa-broadcast-tower" tone="green"
+                            [value]="turnosActivos.length"></app-stat-card></div>
+                    <div class="col-4"><app-stat-card label="Página" icon="fas fa-layer-group" tone="gold"
+                            [value]="paginaActual" [total]="totalPaginas"></app-stat-card></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= Centro De Operaciones + grid ================= -->
+    <div class="co">
+        <div class="co-head">
+            <span class="co-head-ico"><i class="fas fa-th-large"></i></span>
+            <div class="co-head-txt">
+                <h5 class="co-title">Centro De Operaciones</h5>
+                <span class="co-sub">Elige un grupo y luego la operación</span>
+            </div>
+            <nav class="co-tabs co-tabs--multi" role="tablist" aria-label="Acciones de turnos agrupadas" [style.--n]="4" [style.--i]="indiceTabTurnos">
+                <span class="co-tabs-ind"></span>
+                <button type="button" role="tab" class="co-tab" [attr.aria-selected]="esTabTurnos('consulta-turnos')"
+                    [class.co-tab--on]="esTabTurnos('consulta-turnos')" (click)="setTabTurnos('consulta-turnos')" title="Consultar tu turno y el listado de turnos abiertos">
+                    <i class="fas fa-user-clock" aria-hidden="true"></i><span>Mi Turno Y Activos</span><b class="co-tab-num">2</b>
+                </button>
+                <button type="button" role="tab" class="co-tab" [attr.aria-selected]="esTabTurnos('efectivo')"
+                    [class.co-tab--on]="esTabTurnos('efectivo')" (click)="setTabTurnos('efectivo')" title="Reponer y retirar efectivo">
+                    <i class="fas fa-money-bill-wave" aria-hidden="true"></i><span>Efectivo En Caja</span><b class="co-tab-num">2</b>
+                </button>
+                <button type="button" role="tab" class="co-tab" [attr.aria-selected]="esTabTurnos('control')"
+                    [class.co-tab--on]="esTabTurnos('control')" (click)="setTabTurnos('control')" title="Suspender o reactivar turno">
+                    <i class="fas fa-pause-circle" aria-hidden="true"></i><span>Suspender Y Reactivar</span><b class="co-tab-num">2</b>
+                </button>
+                <button type="button" role="tab" class="co-tab" [attr.aria-selected]="esTabTurnos('corte')"
+                    [class.co-tab--on]="esTabTurnos('corte')" (click)="setTabTurnos('corte')" title="Corte parcial sin cerrar turno">
+                    <i class="fas fa-cut" aria-hidden="true"></i><span>Corte Y Reporte</span><b class="co-tab-num">1</b>
+                </button>
+            </nav>
+        </div>
+
+        <div class="promo-tab-panel-outer">
+            <div class="promo-tab-panel" [@turnoTabPanel]="tabTurnos">
+                <ng-container [ngSwitch]="tabTurnos">
+                    <div *ngSwitchCase="'consulta-turnos'" class="co-grid">
+                        <button (click)="abrirModalMiTurno()" type="button" class="co-op co-op--violet">
+                            <i class="fas fa-user-clock co-op-mark"></i>
+                            <span class="co-op-ico"><i class="fas fa-user-clock"></i></span>
+                            <span class="co-op-txt"><b>Consultar Mi Turno</b><small>Información de tu turno de caja en curso</small></span>
+                            <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+                        </button>
+                        <button (click)="abrirModalTurnosActivos()" type="button" class="co-op co-op--cyan">
+                            <i class="fas fa-broadcast-tower co-op-mark"></i>
+                            <span class="co-op-ico"><i class="fas fa-broadcast-tower"></i></span>
+                            <span class="co-op-txt"><b>Ver Turnos Activos</b><small>Listado en tiempo real de turnos abiertos</small><em class="co-op-chip" *ngIf="!loadingTurnosActivos">{{ turnosActivos.length }} en curso</em></span>
+                            <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+                        </button>
+                    </div>
+                    <div *ngSwitchCase="'efectivo'" class="co-grid">
+                        <button (click)="reponerTurno()" type="button" class="co-op co-op--blue">
+                            <i class="fas fa-arrow-up co-op-mark"></i>
+                            <span class="co-op-ico"><i class="fas fa-arrow-up"></i></span>
+                            <span class="co-op-txt"><b>Reponer Efectivo</b><small>Pasa efectivo de la bóveda a la caja</small></span>
+                            <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+                        </button>
+                        <button (click)="retirarTurno()" type="button" class="co-op co-op--gold">
+                            <i class="fas fa-arrow-down co-op-mark"></i>
+                            <span class="co-op-ico"><i class="fas fa-arrow-down"></i></span>
+                            <span class="co-op-txt"><b>Retirar Efectivo</b><small>Regresa efectivo de la caja a la bóveda</small></span>
+                            <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+                        </button>
+                    </div>
+                    <div *ngSwitchCase="'control'" class="co-grid">
+                        <button (click)="suspenderTurno()" type="button" class="co-op co-op--orange">
+                            <i class="fas fa-pause-circle co-op-mark"></i>
+                            <span class="co-op-ico"><i class="fas fa-pause-circle"></i></span>
+                            <span class="co-op-txt"><b>Suspender Turno</b><small>Pausar el turno sin cerrarlo</small></span>
+                            <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+                        </button>
+                        <button (click)="reactivarTurno()" type="button" class="co-op co-op--emerald">
+                            <i class="fas fa-play-circle co-op-mark"></i>
+                            <span class="co-op-ico"><i class="fas fa-play-circle"></i></span>
+                            <span class="co-op-txt"><b>Reactivar Turno</b><small>Continuar un turno suspendido</small></span>
+                            <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+                        </button>
+                    </div>
+                    <div *ngSwitchCase="'corte'" class="co-grid">
+                        <button (click)="corteParcial()" type="button" class="co-op co-op--violet">
+                            <i class="fas fa-cut co-op-mark"></i>
+                            <span class="co-op-ico"><i class="fas fa-cut"></i></span>
+                            <span class="co-op-txt"><b>Corte Parcial (Corte X)</b><small>Generar el reporte sin cerrar el turno</small></span>
+                            <span class="co-op-go"><i class="fas fa-arrow-right"></i></span>
+                        </button>
+                    </div>
+                </ng-container>
+            </div>
+        </div>
+
+        <!-- Filtros (GET /pos/turnos/consulta/filtrada) -->
+                <!-- <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="filtros-turnos-card">
+                            <div class="filtros-turnos-header">
+                                <h6 class="filtros-turnos-title"><i class="fas fa-filter"></i> Filtros</h6>
+                                <button type="button" class="btn-filtros-toggle" (click)="mostrarFiltrosAvanzados = !mostrarFiltrosAvanzados">
+                                    <i class="fas" [ngClass]="mostrarFiltrosAvanzados ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                                    <span>{{ mostrarFiltrosAvanzados ? 'Ocultar' : 'Más' }} filtros</span>
+                                </button>
+                            </div>
+                            <form [formGroup]="filtrosForm" class="filtros-turnos-form">
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-auto">
+                                        <label class="form-label small text-white mb-0">Caja</label>
+                                        <dx-select-box
+                                            [dataSource]="listaCajasParaFiltro"
+                                            displayExpr="text"
+                                            valueExpr="id"
+                                            formControlName="idCaja"
+                                            placeholder="Todas"
+                                            [showClearButton]="true"
+                                            class="dx-select-box-filtro dx-ico dx-ico--caja">
+                                        </dx-select-box>
+                                    </div>
+                                    <div class="col-auto">
+                                        <label class="form-label small text-white mb-0">Estatus turno</label>
+                                        <dx-select-box
+                                            [dataSource]="listaEstatusTurnoParaFiltro"
+                                            displayExpr="text"
+                                            valueExpr="id"
+                                            formControlName="idEstatusTurno"
+                                            placeholder="Todos"
+                                            [showClearButton]="true"
+                                            class="dx-select-box-filtro dx-ico dx-ico--estatus">
+                                        </dx-select-box>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" (click)="aplicarFiltros()">
+                                            <i class="fas fa-search"></i> Aplicar
+                                        </button>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="limpiarFiltros()">
+                                            <i class="fas fa-times"></i> Limpiar
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="filtros-avanzados" *ngIf="mostrarFiltrosAvanzados">
+                                    <div class="row g-2 align-items-end mt-2">
+                                        <div class="col-auto">
+                                            <label class="form-label small text-white mb-0">Sala</label>
+                                            <dx-select-box
+                                                [dataSource]="listaSalasParaFiltro"
+                                                displayExpr="text"
+                                                valueExpr="id"
+                                                formControlName="idSala"
+                                                placeholder="Todas"
+                                                [showClearButton]="true"
+                                                class="dx-select-box-filtro dx-ico dx-ico--sala">
+                                            </dx-select-box>
+                                        </div>
+                                        <div class="col-auto">
+                                            <label class="form-label small text-white mb-0">Usuario</label>
+                                            <dx-select-box
+                                                [dataSource]="listaUsuariosParaFiltro"
+                                                displayExpr="text"
+                                                valueExpr="id"
+                                                formControlName="idUsuario"
+                                                placeholder="Todos"
+                                                [showClearButton]="true"
+                                                class="dx-select-box-filtro dx-ico dx-ico--usuario">
+                                            </dx-select-box>
+                                        </div>
+                                        <div class="col-auto">
+                                            <label class="form-label small text-white mb-0">Resultado arqueo</label>
+                                            <dx-select-box
+                                                [dataSource]="listaResultadoArqueoParaFiltro"
+                                                displayExpr="text"
+                                                valueExpr="id"
+                                                formControlName="idResultadoArqueo"
+                                                placeholder="Todos"
+                                                [showClearButton]="true"
+                                                class="dx-select-box-filtro dx-ico dx-ico--arqueo">
+                                            </dx-select-box>
+                                        </div>
+                                        <div class="col-auto">
+                                            <label class="form-label small text-white mb-0">Fecha desde</label>
+                                            <input type="date" formControlName="fechaDesde" class="form-control form-control-sm">
+                                        </div>
+                                        <div class="col-auto">
+                                            <label class="form-label small text-white mb-0">Fecha hasta</label>
+                                            <input type="date" formControlName="fechaHasta" class="form-control form-control-sm">
+                                        </div>
+                                        <div class="col-auto d-flex align-items-end">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" formControlName="soloDiferencias" id="soloDiferencias">
+                                                <label class="form-check-label small text-white" for="soloDiferencias">
+                                                    Solo diferencias
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div> -->
+
+        <div class="ap-grid-wrap co-grid-wrap">
+                    <dx-data-grid #gridContainer id="gridContainer" [columnHidingEnabled]="true" [showBorders]="'true'"
+                        [showColumnLines]="true" [dataSource]="listaTurnos" [showRowLines]="true" [rowAlternationEnabled]="'true'"[keyExpr]="'id'" [width]="'100%'"
+                        [remoteOperations]="{ paging: true }" [paging]="{ pageSize: pageSize }" 
+                        [pager]="{ 
+                            showPageSizeSelector: true, 
+                            allowedPageSizes: [20], 
+                            showInfo: true,
+                            infoText: 'Página {0} de {1}', 
+                            visible: true 
+                        }" (onPageIndexChanged)=" onPageIndexChanged($event)" (onOptionChanged)="onGridOptionChanged($event)">
+                        <dxo-search-panel [visible]="true" [width]="200" placeholder="Buscar..."></dxo-search-panel>
+                        <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[20]" [showInfo]="true"></dxo-pager>
+                        <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
+                        <dxo-filter-row [visible]="showFilterRow"></dxo-filter-row>
+                        <dxo-header-filter [visible]="showHeaderFilter"></dxo-header-filter>
+                        <dxo-grouping [autoExpandAll]="true"></dxo-grouping>
+                        <dxo-toolbar>
+                            <dxi-item name="groupPanel" location="before"></dxi-item>
+                            <dxi-item location="after" template="tbContraer"></dxi-item>
+                            <dxi-item location="after" template="tbRestablecer"></dxi-item>
+                            <dxi-item name="searchPanel" location="after"></dxi-item>
+                        </dxo-toolbar>
+                        <div *dxTemplate="let t of 'tbContraer'">
+                            <button (click)="toggleExpandGroups()" type="button" class="ap-tool-btn ap-tool-btn--blue" ngbTooltip="Abrir o cerrar grupos" placement="top">
+                                <span class="ap-tool-icon"><i class="fas fa-expand"></i></span><span class="ap-tool-label">Contraer Grid</span>
+                            </button>
+                        </div>
+                        <div *dxTemplate="let t of 'tbRestablecer'">
+                            <button (click)="limpiarCampos()" type="button" class="ap-tool-btn ap-tool-btn--gold" ngbTooltip="Quitar agrupación y recargar" placement="top">
+                                <span class="ap-tool-icon"><i class="fas fa-sync-alt"></i></span><span class="ap-tool-label">Restablecer</span>
+                            </button>
+                        </div>
+                        <dxi-column caption="Acciones" cellTemplate="Acciones" alignment="center" dataType="string" [width]="150"></dxi-column>
+                        <dxi-column caption="Estatus Turno" cellTemplate="EstatusTurno" alignment="center" dataType="string" [width]="210"></dxi-column>
+                        <dxi-column dataField="nombreCompletoCliente" caption="Cliente" alignment="center" dataType="string" [allowSearch]="true" [width]="200"></dxi-column>
+                        <dxi-column caption="Caja" cellTemplate="caja" alignment="center" dataType="string" [width]="190" [allowSearch]="true"></dxi-column>
+                        <dxi-column caption="Bóveda" cellTemplate="boveda" alignment="center" dataType="string" [width]="250"></dxi-column>
+                        <dxi-column caption="Fondo Inicial" cellTemplate="fondoInicial" alignment="center" dataType="number" [width]="170" [allowSearch]="true"></dxi-column>
+                        <dxi-column caption="Último Movimiento" cellTemplate="ultimoMov" alignment="center" dataType="string" [width]="180"></dxi-column>
+                        <dxi-column caption="Fondo Actual" cellTemplate="fondoActual" alignment="center" dataType="string" [width]="170"></dxi-column>
+                        <dxi-column caption="Fondo Cierre" cellTemplate="fondoCierre" alignment="center" dataType="number" [width]="170" [allowSearch]="true"></dxi-column>
+                        <dxi-column caption="Fondo Contado" cellTemplate="fondoContado" alignment="center" dataType="number" [width]="170" [allowSearch]="true"></dxi-column>
+                        <dxi-column caption="Diferencia" cellTemplate="diferencia" alignment="center" dataType="number" [width]="180" [allowSearch]="true"></dxi-column>
+                        <dxi-column dataField="fechaAperturaFormateada" caption="Fecha Apertura" alignment="center" dataType="string" [allowSearch]="true" [width]="160"></dxi-column>
+                        <dxi-column dataField="fechaCierreFormateada" caption="Fecha Cierre" alignment="center" dataType="string" [allowSearch]="true" [width]="160"></dxi-column>
+                        <dxi-column dataField="numeroOperaciones" caption="Ops" alignment="center" dataType="number" [allowSearch]="true" [width]="100"></dxi-column>
+                        <dxi-column dataField="nombreCompletoUsuario" caption="Usuario" alignment="center" dataType="string" [allowSearch]="true" [width]="180"></dxi-column>
+                        <dxi-column dataField="estatus" caption="Estatus" alignment="center" cellTemplate="est" dataType="string" [width]="110"></dxi-column>
+                        <dxi-column dataField="rfcCliente" caption="RFC Cliente" alignment="center" dataType="string" [allowSearch]="true" [visible]="false"></dxi-column>
+                        <dxi-column dataField="descripcionCaja" caption="Descripción Caja" alignment="center" dataType="string" [allowSearch]="true" [visible]="false"></dxi-column>
+                        <dxi-column dataField="fondoInicialTesoreria" caption="Fondo Inicial Bóveda" alignment="center" dataType="number" [allowSearch]="true" [visible]="false"></dxi-column>
+                        <dxi-column dataField="codigoEstatusTurno" caption="Código Estatus Turno" alignment="center" dataType="string" [allowSearch]="true" [visible]="false"></dxi-column>
+                        <dxi-column dataField="observaciones" caption="Observaciones" alignment="center" dataType="string" [allowSearch]="true" [visible]="false"></dxi-column>
+                        <dxi-column dataField="fechaCreacion" caption="Fecha Creación" alignment="center" dataType="datetime" [allowSearch]="true" [format]="'dd/MM/yyyy HH:mm'" [visible]="false"></dxi-column>
+                        <dxi-column dataField="fechaActualizacion" caption="Fecha Actualización" alignment="center" dataType="datetime" [allowSearch]="true" [format]="'dd/MM/yyyy HH:mm'" [visible]="false"></dxi-column>
+                        <dxo-export [enabled]="false" [allowExportSelectedData]="true"
+                            [texts]="{ exportAll: 'Exportar todos los datos a Excel', exportSelectedRows: 'Exportar filas seleccionadas a Excel' }">
+                        </dxo-export>
+                        <div *dxTemplate="let row of 'Acciones'" class="acciones-turnos-wrapper">
+                            <div class="acciones-turnos-grid">
+                                <!-- <button *ngIf="esTurnoAbierto(row.data)" type="button" id="reponerButton" class="btnAcciones"
+                                    (click)="abrirModalReponerDesdeFila(row.data)"
+                                    ngbTooltip="Reponer efectivo (Bóveda → Caja)" placement="top">
+                                    <i class="fa fa-arrow-up"></i>
+                                </button>
+                                <button *ngIf="esTurnoAbierto(row.data)" type="button" id="retirarButton" class="btnAcciones"
+                                    (click)="abrirModalRetirarDesdeFila(row.data)"
+                                    ngbTooltip="Retirar efectivo (Caja → Bóveda)" placement="top">
+                                    <i class="fa fa-arrow-down"></i>
+                                </button> -->
+                                <!-- <button type="button" id="saldoCajaButton" class="btnAcciones" (click)="verSaldoCaja(row.data.idCaja)"
+                                    ngbTooltip="Obtener saldo de caja" placement="top">
+                                    <i class="fa fa-wallet"></i>
+                                </button> -->
+                                <button type="button" class="btnAcciones btnAcciones--turno-detalle" (click)="verDetalleTurno(row.data.id)"
+                                    ngbTooltip="Detalle del turno" placement="top">
+                                    <i class="fa fa-id-card"></i>
+                                </button>
+                                <button type="button" class="btnAcciones btnAcciones--turno-resumen" (click)="verResumenTurno(row.data.id)"
+                                    ngbTooltip="Resumen y saldos del turno" placement="top">
+                                    <i class="fa fa-chart-pie"></i>
+                                </button>
+                                <button type="button" class="btnAcciones btnAcciones--turno-movimientos" (click)="verMovimientosTurno(row.data.id)"
+                                    ngbTooltip="Ver movimientos del turno" placement="top">
+                                    <i class="fa fa-list-alt"></i>
+                                </button>
+                                <!-- <button *ngIf="esTurnoAbierto(row.data)" type="button" id="suspenderTurnoButton" class="btnAcciones" (click)="abrirModalSuspenderDesdeFila(row.data)"
+                                    ngbTooltip="Suspender turno temporalmente" placement="top">
+                                    <i class="fa fa-pause-circle"></i>
+                                </button>
+                                <button *ngIf="esTurnoSuspendido(row.data)" type="button" class="btnAcciones btnAcciones--turno-reactivar" (click)="abrirModalReactivarDesdeFila(row.data)"
+                                    ngbTooltip="Reactivar turno suspendido" placement="top">
+                                    <i class="fa fa-play-circle"></i>
+                                </button>
+                                <button *ngIf="esTurnoAbierto(row.data)" type="button" id="corteParcialButton" class="btnAcciones" (click)="abrirModalCorteParcialDesdeFila(row.data)"
+                                    ngbTooltip="Corte parcial (Corte X)" placement="top">
+                                    <i class="fa fa-cut"></i>
+                                </button> -->
+                            </div>
+                        </div>
+                        <div *dxTemplate="let row of 'EstatusTurno'">
+                            <span class="estatus" [style.--e]="row.data.estatusTurnoColor" [style.color]="row.data.estatusTurnoTxtColor" [title]="row.data.estatusTurnoTexto">
+                                {{ row.data.estatusTurnoTexto }}
+                            </span>
+                            <span class="cad" *ngIf="turnoCaducado(row.data)" title="La bóveda de este turno es de un día anterior. Cierra el turno.">
+                                <i class="fas fa-hourglass-end"></i>Caducado · Ciérralo
+                            </span>
+                        </div>
+                        <div *dxTemplate="let f of 'est'">
+                            <span *ngIf="f.data.estatus === 1" class="estatus estatus-activo">
+                                Activo
+                            </span>
+                            <span *ngIf="f.data.estatus !== 1" class="estatus estatus-inactivo">
+                                Inactivo
+                            </span>
+                        </div>
+                        <div *dxTemplate="let data of 'caja'">
+                            <div class="tm tm--caja" [title]="(data.data.codigoCaja || '') + ' - ' + (data.data.nombreCaja || 'Sin registro')">
+                                <span class="tm-ico"><i class="fas fa-cash-register"></i></span>
+                                <span class="tm-txt"><small>{{ data.data.codigoCaja || 'Sin código' }}</small><b>{{ data.data.nombreCaja || 'Sin registro' }}</b></span>
+                            </div>
+                        </div>
+                        <div *dxTemplate="let data of 'boveda'">
+                            <div class="tm tm--boveda" [class.tm--rojo]="turnoCaducado(data.data)" [title]="'Bóveda #' + (data.data.idTesoreria || '')">
+                                <span class="tm-ico"><i class="fas fa-university"></i></span>
+                                <span class="tm-txt"><small>{{ turnoCaducado(data.data) ? 'Bóveda Caducada · Cierra El Turno' : 'Bóveda Del Día' }}</small><b>{{ data.data.fechaTesoreriaFormateada || 'Sin registro' }}</b></span>
+                            </div>
+                        </div>
+                        <div *dxTemplate="let data of 'fondoInicial'">
+                            <div class="tm tm--verde" [class.tm--vacio]="data.data.fondoInicialFormateado === 'Sin registro'">
+                                <span class="tm-ico"><i class="fas fa-play"></i></span>
+                                <span class="tm-txt"><small>Abrió Con</small><b>{{ data.data.fondoInicialFormateado || '$0.00' }}</b></span>
+                            </div>
+                        </div>
+                        <div *dxTemplate="let data of 'fondoActual'">
+                            <div class="tm tm--caja" [class.tm--vacio]="data.data.fondoActualFormateado === 'Sin registro'">
+                                <span class="tm-ico"><i class="fas fa-cash-register"></i></span>
+                                <span class="tm-txt"><small>Hay En Caja</small><b>{{ data.data.fondoActualFormateado }}</b></span>
+                            </div>
+                        </div>
+                        <div *dxTemplate="let data of 'ultimoMov'">
+                            <div class="tm" [ngClass]="!data.data.ultimoMov ? 'tm--vacio' : (data.data.ultimoMov.sale ? 'tm--rojo' : 'tm--verde')">
+                                <span class="tm-ico"><i class="fas" [ngClass]="data.data.ultimoMov?.sale ? 'fa-arrow-down' : 'fa-arrow-up'"></i></span>
+                                <span class="tm-txt"><small>{{ data.data.ultimoMov?.texto || 'Último Movimiento' }}</small><b>{{ data.data.ultimoMov ? (data.data.ultimoMov.sale ? '−' : '+') + data.data.ultimoMov.monto : 'Sin movimientos' }}</b></span>
+                            </div>
+                        </div>
+                        <div *dxTemplate="let data of 'fondoCierre'">
+                            <div class="tm tm--azul" [class.tm--vacio]="data.data.fondoCierreFormateado === 'Sin registro'">
+                                <span class="tm-ico"><i class="fas fa-door-closed"></i></span>
+                                <span class="tm-txt"><small>Cerró Con</small><b>{{ data.data.fondoCierreFormateado || '$0.00' }}</b></span>
+                            </div>
+                        </div>
+                        <div *dxTemplate="let data of 'fondoContado'">
+                            <div class="tm tm--oro" [class.tm--vacio]="data.data.fondoContadoFormateado === 'Sin registro'">
+                                <span class="tm-ico"><i class="fas fa-coins"></i></span>
+                                <span class="tm-txt"><small>Contado</small><b>{{ data.data.fondoContadoFormateado || '$0.00' }}</b></span>
+                            </div>
+                        </div>
+                        <div *dxTemplate="let data of 'diferencia'">
+                            <div class="tm" [class.tm--verde]="(data.data.diferencia || 0) >= 0" [class.tm--rojo]="(data.data.diferencia || 0) < 0"
+                                [class.tm--vacio]="data.data.diferenciaFormateada === 'Sin registro'">
+                                <span class="tm-ico"><i class="fas" [ngClass]="(data.data.diferencia || 0) >= 0 ? 'fa-arrow-up' : 'fa-arrow-down'"></i></span>
+                                <span class="tm-txt">
+                                    <small>{{ data.data.diferenciaFormateada === 'Sin registro' ? 'Pendiente' : ((data.data.diferencia || 0) >= 0 ? 'Favorable' : 'Desfavorable') }}</small>
+                                    <b>{{ data.data.diferenciaFormateada || '$0.00' }}</b>
+                                </span>
+                            </div>
+                        </div>
+                    </dx-data-grid>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Turnos activos (GET /pos/turnos/activos) -->
+<ng-template #modalTurnosActivos let-modal>
+    <div class="am am--info am--teal">
+        <header class="am-hero am-hero--slim">
+            <div class="am-hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="am-hero-top">
+                <span class="am-ico"><i class="fas fa-clock"></i></span>
+                <div class="am-titles">
+                    <h5 class="am-title">Turnos Activos</h5>
+                    <span class="am-desc">Turnos de caja abiertos en este momento</span>
+                </div>
+                <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </header>
+        <div class="am-body">
+        <div class="tf">
+            <!-- Barra en vivo -->
+            <div class="ta-vivo">
+                <span class="ta-vivo-pill"><i></i>En Vivo</span>
+                <div class="ta-vivo-dato"><span class="ta-vivo-ico"><i class="fas fa-cash-register"></i></span><small>Turnos Abiertos</small><b>{{ turnosActivos.length }}</b></div>
+                <div class="ta-vivo-dato ta-vivo-dato--oro"><span class="ta-vivo-ico"><i class="fas fa-coins"></i></span><small>Efectivo En Cajas</small><b>{{ formatearMoneda(taSaldoTotal()) }}</b></div>
+            </div>
+
+            <div class="ta-estado" *ngIf="loadingTurnosActivos">
+                <i class="fas fa-spinner fa-spin"></i><span>Cargando turnos activos...</span>
+            </div>
+            <div class="ta-estado" *ngIf="!loadingTurnosActivos && turnosActivos.length === 0">
+                <i class="fas fa-moon"></i><span>No hay turnos activos en este momento.</span>
+            </div>
+
+            <div class="ta-lista" *ngIf="!loadingTurnosActivos && turnosActivos.length > 0">
+                <article class="ta-card" *ngFor="let turno of turnosActivos; let i = index" [style.--i]="i">
+                    <div class="ta-card-top">
+                        <span class="ta-card-ico"><i class="fas fa-cash-register"></i><i class="ta-card-live"></i></span>
+                        <div class="ta-card-caja">
+                            <small>Turno #{{ turno.id }}</small>
+                            <b>{{ turno.caja ? (turno.caja.codigo || turno.caja.nombre || 'Caja ' + turno.caja.id) : 'Sin caja' }}</b>
+                        </div>
+                        <span class="ta-card-estatus"><i></i>Activo</span>
+                    </div>
+                    <div class="ta-card-saldo" *ngIf="turno.saldoActual != null">
+                        <small>Saldo Actual</small><b>{{ formatearMoneda(turno.saldoActual) }}</b>
+                    </div>
+                    <div class="ta-card-meta">
+                        <span *ngIf="turno.cajero?.nombre"><i class="fas fa-user"></i><em><small>Cajero</small>{{ turno.cajero.nombre }}</em></span>
+                        <span *ngIf="turno.sala?.nombre"><i class="fas fa-building"></i><em><small>Sala</small>{{ turno.sala.nombre }}</em></span>
+                        <span *ngIf="turno.fechaApertura"><i class="fas fa-lock-open"></i><em><small>Abrió</small>{{ formatearFechaHora(turno.fechaApertura) }}</em></span>
+                        <span *ngIf="turno.operaciones != null"><i class="fas fa-exchange-alt"></i><em><small>Operaciones</small>{{ turno.operaciones }}</em></span>
+                    </div>
+                </article>
+            </div>
+        </div>
+        </div>
+        <footer class="am-foot">
+        <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+            <i class="fas fa-times"></i>
+            <span>Cerrar</span>
+        </button>
+        <button type="button" class="am-btn am-btn--main" (click)="cargarTurnosActivos()" [disabled]="loadingTurnosActivos">
+            <i class="fas fa-sync-alt" [class.fa-spin]="loadingTurnosActivos"></i>
+            <span>Actualizar</span>
+        </button>
+        </footer>
+    </div>
+</ng-template>
+
+<!-- Modal Abrir Turno -->
+<ng-template #modalAbrirTurno let-modal>
+    <div class="am am--form am--emerald">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-door-open"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Abrir Turno De Caja</h5>
+                <span class="am-desc">Inicia el turno de una caja con su fondo inicial</span>
+            </div>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+        <form [formGroup]="abrirTurnoForm">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Caja <span class="field-req" aria-hidden="true">*</span></span>
+                        <dx-select-box
+                            [dataSource]="listaCajas"
+                            displayExpr="text"
+                            valueExpr="id"
+                            formControlName="idCaja"
+                            placeholder="Selecciona una caja..."
+                            searchEnabled="true"
+                            searchMode="contains"
+                            [showClearButton]="true"
+                            class="dx-select-box-custom dx-select-box-caja">
+                        </dx-select-box>
+                        <div *ngIf="listaCajas.length === 0" class="text-muted small mt-1">No hay cajas en catálogo con estatus operativo (1 o 2).</div>
+                    </label>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Estatus Turno <span class="field-req" aria-hidden="true">*</span></span>
+                        <dx-select-box
+                            [dataSource]="listaEstatusTurno"
+                            displayExpr="text"
+                            valueExpr="id"
+                            formControlName="idEstatusTurno"
+                            placeholder="Selecciona un estatus..."
+                            searchEnabled="true"
+                            searchMode="contains"
+                            [showClearButton]="true"
+                            class="dx-select-box-custom dx-select-box-estatus">
+                        </dx-select-box>
+                    </label>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Bóveda <span class="field-req" aria-hidden="true">*</span></span>
+                        <dx-select-box
+                            [dataSource]="listaTesoreria"
+                            displayExpr="text"
+                            valueExpr="id"
+                            formControlName="idTesoreria"
+                            placeholder="Selecciona una bóveda..."
+                            searchEnabled="true"
+                            searchMode="contains"
+                            [showClearButton]="true"
+                            class="dx-select-box-custom dx-select-box-boveda">
+                        </dx-select-box>
+                    </label>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Fondo Inicial <span class="field-req" aria-hidden="true">*</span></span>
+                        <div class="input-sleek">
+                            <i class="fas fa-dollar-sign"></i>
+                            <input class="sleek-control" type="text" inputmode="decimal" autocomplete="off" placeholder="0" (input)="onMontoTurnosInput($event, 'abrir', 'fondoInicial')" (blur)="onMontoTurnosBlur($event, 'abrir', 'fondoInicial')" />
+                            <span class="sleek-line"></span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </form>
+            <p class="am-hint"><i class="fas fa-door-open"></i><span>Inicia un nuevo turno de caja. Selecciona la caja, bóveda y registra el fondo inicial.</span></p>
+        </div>
+        <footer class="am-foot">
+        <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+            <i class="fas fa-times"></i><span>Cancelar</span>
+        </button>
+        <button type="button" class="am-btn am-btn--main" (click)="guardarAbrirTurno()" [disabled]="abrirTurnoForm.invalid">
+            <i class="fas fa-door-open"></i><span>Abrir Turno</span>
+        </button>
+        </footer>
+    </div>
+</ng-template>
+
+<!-- Modal Reponer Efectivo -->
+<ng-template #modalReponerTurno let-modal>
+    <div class="am am--form am--blue">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-arrow-up"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Reponer Efectivo</h5>
+                <span class="am-desc">Pasa efectivo de la bóveda a la caja</span>
+            </div>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+        <form [formGroup]="reponerTurnoForm">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="field">
+                        <span class="field-label text-white">Caja <span class="field-req" aria-hidden="true">*</span></span>
+                        <dx-select-box
+                            [dataSource]="listaCajasReponer"
+                            displayExpr="text"
+                            valueExpr="id"
+                            formControlName="idCaja"
+                            placeholder="Selecciona una caja..."
+                            searchEnabled="true"
+                            searchMode="contains"
+                            [showClearButton]="true"
+                            class="dx-select-box-custom dx-select-box-caja">
+                        </dx-select-box>
+                        <div *ngIf="listaCajasReponer.length === 0" class="text-muted small mt-1">No hay cajas en catálogo (listado /cajas/list). Verifica cajas operativas o abre turno.</div>
+                    </label>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Monto <span class="field-req" aria-hidden="true">*</span></span>
+                        <div class="input-sleek">
+                            <i class="fas fa-dollar-sign"></i>
+                            <input class="sleek-control" type="text" inputmode="decimal" autocomplete="off" placeholder="0" (input)="onMontoTurnosInput($event, 'reponer', 'monto')" (blur)="onMontoTurnosBlur($event, 'reponer', 'monto')" />
+                            <span class="sleek-line"></span>
+                        </div>
+                    </label>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Motivo <span class="field-req" aria-hidden="true">*</span></span>
+                        <div class="input-sleek">
+                            <i class="fas fa-comment-alt"></i>
+                            <input formControlName="motivo" class="sleek-control" type="text" placeholder="Ej: Alta demanda de retiros" />
+                            <span class="sleek-line"></span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </form>
+            <p class="am-hint"><i class="fas fa-arrow-up"></i><span>Transfiere efectivo de <strong>Bóveda</strong> a <strong>Caja</strong> durante un turno activo. Requiere turno abierto.</span></p>
+        </div>
+        <footer class="am-foot">
+        <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+            <i class="fas fa-times"></i><span>Cancelar</span>
+        </button>
+        <button type="button" class="am-btn am-btn--main" (click)="guardarReponerTurno()" [disabled]="reponerTurnoForm.invalid">
+            <i class="fas fa-arrow-up"></i><span>Reponer</span>
+        </button>
+        </footer>
+    </div>
+</ng-template>
+
+<!-- Modal Retirar Efectivo -->
+<ng-template #modalRetirarTurno let-modal>
+    <div class="am am--form am--gold">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-arrow-down"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Retirar Efectivo</h5>
+                <span class="am-desc">Regresa efectivo de la caja a la bóveda</span>
+            </div>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+        <div class="form-indication form-indication--warning">
+            <i class="fas fa-arrow-down"></i>
+            <span>Transfiere efectivo de <strong>Caja</strong> a <strong>Bóveda</strong> durante un turno activo. Requiere turno abierto y saldo suficiente en caja.</span>
+        </div>
+        <form [formGroup]="retirarTurnoForm">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="field">
+                        <span class="field-label text-white">Caja con turno activo <span class="field-req" aria-hidden="true">*</span></span>
+                        <dx-select-box
+                            [dataSource]="listaCajasRetirar"
+                            displayExpr="text"
+                            valueExpr="id"
+                            formControlName="idCaja"
+                            placeholder="Selecciona una caja..."
+                            searchEnabled="true"
+                            searchMode="contains"
+                            [showClearButton]="true"
+                            class="dx-select-box-custom dx-select-box-caja">
+                        </dx-select-box>
+                        <div *ngIf="listaCajasRetirar.length === 0" class="text-muted small mt-1">No hay cajas en catálogo (/cajas/list) con estatus operativo (1 o 2).</div>
+                    </label>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Monto <span class="field-req" aria-hidden="true">*</span></span>
+                        <div class="input-sleek">
+                            <i class="fas fa-dollar-sign"></i>
+                            <input class="sleek-control" type="text" inputmode="decimal" autocomplete="off" placeholder="0" (input)="onMontoTurnosInput($event, 'retirar', 'monto')" (blur)="onMontoTurnosBlur($event, 'retirar', 'monto')" />
+                            <span class="sleek-line"></span>
+                        </div>
+                    </label>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Motivo <span class="field-req" aria-hidden="true">*</span></span>
+                        <div class="input-sleek">
+                            <i class="fas fa-comment-alt"></i>
+                            <input formControlName="motivo" class="sleek-control" type="text" placeholder="Ej: Exceso de efectivo en caja" />
+                            <span class="sleek-line"></span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </form>
+        </div>
+        <footer class="am-foot">
+        <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+            <i class="fas fa-times"></i><span>Cancelar</span>
+        </button>
+        <button type="button" class="am-btn am-btn--main" (click)="guardarRetirarTurno()" [disabled]="retirarTurnoForm.invalid">
+            <i class="fas fa-arrow-down"></i><span>Retirar</span>
+        </button>
+        </footer>
+    </div>
+</ng-template>
+
+<!-- Modal Suspender turno (POST /pos/turnos/suspender) -->
+<ng-template #modalSuspenderTurno let-modal>
+    <div class="am am--form am--amber">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-pause-circle"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Suspender Turno</h5>
+                <span class="am-desc">Pausa el turno sin cerrarlo</span>
+            </div>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+        <div class="form-indication form-indication--warning">
+            <i class="fas fa-pause-circle"></i>
+            <span>Pausa un turno sin cerrarlo (útil para cambios de turno o emergencias). El turno debe estar <strong>abierto</strong>, se identifica por <strong>ID de caja</strong>. El saldo permanece en la caja. Requiere rol Jefe de Sala o Gerente.</span>
+        </div>
+        <form [formGroup]="suspenderTurnoForm">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="field">
+                        <span class="field-label text-white">Caja con turno activo <span class="field-req" aria-hidden="true">*</span></span>
+                        <dx-select-box
+                            [dataSource]="listaCajasSuspender"
+                            displayExpr="text"
+                            valueExpr="id"
+                            formControlName="idCaja"
+                            placeholder="Selecciona una caja..."
+                            searchEnabled="true"
+                            searchMode="contains"
+                            [showClearButton]="true"
+                            class="dx-select-box-custom dx-select-box-caja">
+                        </dx-select-box>
+                        <div *ngIf="listaCajasSuspender.length === 0" class="text-muted small mt-1">No hay cajas en catálogo (/cajas/list) con estatus operativo (1 o 2).</div>
+                    </label>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Motivo <span class="field-req" aria-hidden="true">*</span></span>
+                        <div class="input-sleek">
+                            <i class="fas fa-comment-alt"></i>
+                            <input formControlName="motivo" class="sleek-control" type="text" placeholder="Ej: Cambio de turno de personal" />
+                            <span class="sleek-line"></span>
+                        </div>
+                    </label>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Efectivo contado <span class="field-req" aria-hidden="true">*</span></span>
+                        <div class="input-sleek">
+                            <i class="fas fa-dollar-sign"></i>
+                            <input class="sleek-control" type="text" inputmode="decimal" autocomplete="off" placeholder="0" (input)="onMontoTurnosInput($event, 'suspender', 'efectivoContado')" (blur)="onMontoTurnosBlur($event, 'suspender', 'efectivoContado')" />
+                            <span class="sleek-line"></span>
+                        </div>
+                        <em class="tcb-ayuda" *ngIf="saldoEsperadoSuspender != null">Debes poner <b>{{ formatearMoneda(saldoEsperadoSuspender) }}</b> para que cuadre</em>
+                    </label>
+                </div>
+            </div>
+        </form>
+        </div>
+        <footer class="am-foot">
+        <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+            <i class="fas fa-times"></i><span>Cancelar</span>
+        </button>
+        <button type="button" class="am-btn am-btn--main" (click)="guardarSuspenderTurno()" [disabled]="suspenderTurnoForm.invalid">
+            <i class="fas fa-pause-circle"></i><span>Suspender turno</span>
+        </button>
+        </footer>
+    </div>
+</ng-template>
+
+<!-- Modal Reactivar turno (POST /pos/turnos/reactivar) -->
+<ng-template #modalReactivarTurno let-modal>
+    <div class="am am--form am--emerald">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-play-circle"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Reactivar Turno</h5>
+                <span class="am-desc">Continúa un turno que estaba suspendido</span>
+            </div>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+        <form [formGroup]="reactivarTurnoForm">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="field">
+                        <span class="field-label text-white">Caja <span class="field-req" aria-hidden="true">*</span></span>
+                        <dx-select-box
+                            [dataSource]="listaCajasReactivar"
+                            displayExpr="text"
+                            valueExpr="id"
+                            formControlName="idCaja"
+                            placeholder="Selecciona una caja..."
+                            searchEnabled="true"
+                            searchMode="contains"
+                            [showClearButton]="true"
+                            class="dx-select-box-custom dx-select-box-caja">
+                        </dx-select-box>
+                        <div *ngIf="listaCajasReactivar.length === 0" class="text-muted small mt-1">No hay turnos suspendidos.</div>
+                    </label>
+                </div>
+                <div class="col-12">
+                    <label class="field">
+                        <span class="field-label text-white">Observaciones</span>
+                        <div class="input-sleek">
+                            <i class="fas fa-comment-alt"></i>
+                            <input formControlName="observaciones" class="sleek-control" type="text" placeholder="Ej: Continúa turno después de hora de comida" />
+                            <span class="sleek-line"></span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </form>
+            <p class="am-hint"><i class="fas fa-play-circle"></i><span>Continúa un turno que fue suspendido (validación en servidor). La caja se elige desde el catálogo <strong>/cajas/list</strong>. Requiere rol Jefe de Sala o Gerente.</span></p>
+        </div>
+        <footer class="am-foot">
+        <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+            <i class="fas fa-times"></i><span>Cancelar</span>
+        </button>
+        <button type="button" class="am-btn am-btn--main" (click)="guardarReactivarTurno()" [disabled]="reactivarTurnoForm.invalid">
+            <i class="fas fa-play-circle"></i><span>Reactivar turno</span>
+        </button>
+        </footer>
+    </div>
+</ng-template>
+
+<!-- Modal Corte parcial (POST /pos/turnos/corte-parcial) -->
+<ng-template #modalCorteParcial let-modal>
+    <div class="am am--form am--violet">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-cut"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Corte Parcial (Corte X)</h5>
+                <span class="am-desc">Reporte del turno sin cerrarlo</span>
+            </div>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+        <div class="form-indication" *ngIf="!corteParcialData">
+            <i class="fas fa-cut"></i>
+            <span>Genera un reporte del estado actual del turno sin cerrarlo. Compara efectivo contado vs saldo calculado. El turno debe estar <strong>abierto</strong>, se identifica por <strong>ID de caja</strong>.</span>
+        </div>
+        <form [formGroup]="corteParcialForm" *ngIf="!corteParcialData">
+            <div class="row g-3 align-items-start">
+                <div class="col-12">
+                    <label class="field">
+                        <span class="field-label text-white">Caja <span class="field-req" aria-hidden="true">*</span></span>
+                        <dx-select-box
+                            [dataSource]="listaCajasCorteParcial"
+                            displayExpr="text"
+                            valueExpr="id"
+                            formControlName="idCaja"
+                            placeholder="Selecciona una caja..."
+                            searchEnabled="true"
+                            searchMode="contains"
+                            [showClearButton]="true"
+                            class="dx-select-box-custom dx-select-box-caja">
+                        </dx-select-box>
+                        <div *ngIf="listaCajasCorteParcial.length === 0" class="text-muted small mt-1">No tienes un turno abierto. El corte parcial lo hace el cajero en su propio turno.</div>
+                    </label>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Efectivo contado <span class="field-req" aria-hidden="true">*</span></span>
+                        <div class="input-sleek">
+                            <i class="fas fa-dollar-sign"></i>
+                            <input class="sleek-control" type="text" inputmode="decimal" autocomplete="off" placeholder="0" (input)="onMontoTurnosInput($event, 'corte', 'efectivoContado')" (blur)="onMontoTurnosBlur($event, 'corte', 'efectivoContado')" />
+                            <span class="sleek-line"></span>
+                        </div>
+                        <em class="tcb-ayuda" *ngIf="saldoEsperadoCorte != null">Debes poner <b>{{ formatearMoneda(saldoEsperadoCorte) }}</b> para que cuadre</em>
+                    </label>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Observaciones</span>
+                        <div class="input-sleek">
+                            <i class="fas fa-comment-alt"></i>
+                            <input formControlName="observaciones" class="sleek-control" type="text" placeholder="Ej: Corte de medio día" />
+                            <span class="sleek-line"></span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </form>
+        <div *ngIf="corteParcialData" class="cx" [ngClass]="'cx--' + corteTono()">
+            <!-- Resultado -->
+            <section class="cx-hero">
+                <span class="cx-hero-ico"><i class="fas" [ngClass]="corteTono() === 'ok' ? 'fa-check' : (corteTono() === 'mal' ? 'fa-exclamation' : 'fa-plus')"></i></span>
+                <div class="cx-hero-txt">
+                    <small>Resultado Del Corte</small>
+                    <span class="cx-hero-est">{{ corteTextoResultado() }}</span>
+                    <em>{{ corteTono() === 'ok' ? 'El efectivo contado coincide con el sistema.' : (corteTono() === 'mal' ? 'Contaste menos de lo que debía haber.' : 'Contaste más de lo que debía haber.') }}</em>
+                </div>
+                <div class="cx-hero-dif" *ngIf="corteParcialData.corte?.diferencia != null">
+                    <small>Diferencia</small>
+                    <span>{{ (corteParcialData.corte?.diferencia || 0) > 0 ? '+' : '' }}{{ formatearMoneda(corteParcialData.corte?.diferencia) }}</span>
+                </div>
+            </section>
+
+            <!-- Comparación -->
+            <section class="cx-cmp">
+                <div class="cx-cmp-c cx-cmp-c--sis">
+                    <span class="cx-cmp-ico"><i class="fas fa-desktop"></i></span>
+                    <div><small>Debía Haber</small><span>{{ formatearMoneda(corteParcialData.corte?.saldoCalculado) }}</span></div>
+                </div>
+                <span class="cx-cmp-sig"><i class="fas" [ngClass]="corteTono() === 'ok' ? 'fa-equals' : 'fa-not-equal'"></i></span>
+                <div class="cx-cmp-c cx-cmp-c--cnt">
+                    <span class="cx-cmp-ico"><i class="fas fa-hand-holding-usd"></i></span>
+                    <div><small>Contaste</small><span>{{ formatearMoneda(corteParcialData.corte?.efectivoContado) }}</span></div>
+                </div>
+            </section>
+
+            <!-- Datos del turno -->
+            <section class="cx-datos">
+                <div class="cx-d" *ngIf="corteParcialData.turno?.id != null"><i class="fas fa-hashtag"></i><small>Turno</small><span>{{ corteParcialData.turno?.id }}</span></div>
+                <div class="cx-d" *ngIf="corteParcialData.corte?.fechaCorte"><i class="fas fa-calendar-alt"></i><small>Fecha Del Corte</small><span>{{ formatearFechaHora(corteParcialData.corte?.fechaCorte) }}</span></div>
+                <div class="cx-d" *ngIf="corteParcialData.turno?.horasTranscurridas != null"><i class="fas fa-hourglass-half"></i><small>Tiempo Del Turno</small><span>{{ corteParcialData.turno?.horasTranscurridas | number:'1.1-1' }} h</span></div>
+                <div class="cx-d" *ngIf="corteParcialData.acumulado?.operaciones != null"><i class="fas fa-exchange-alt"></i><small>Operaciones</small><span>{{ corteParcialData.acumulado?.operaciones }}</span></div>
+                <div class="cx-d" *ngIf="corteParcialData.acumulado?.cargas != null"><i class="fas fa-arrow-up"></i><small>Cargas</small><span>{{ corteParcialData.acumulado?.cargas }}</span></div>
+                <div class="cx-d" *ngIf="corteParcialData.acumulado?.descargas != null"><i class="fas fa-arrow-down"></i><small>Descargas</small><span>{{ corteParcialData.acumulado?.descargas }}</span></div>
+            </section>
+
+            <p class="cx-nota"><i class="fas fa-info-circle"></i>El turno sigue abierto: el corte parcial no mueve dinero.</p>
+        </div>
+        </div>
+        <footer class="am-foot">
+        <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+            <i class="fas fa-times"></i><span>{{ corteParcialData ? 'Cerrar' : 'Cancelar' }}</span>
+        </button>
+        <button *ngIf="!corteParcialData" type="button" class="am-btn am-btn--main" (click)="guardarCorteParcial()" [disabled]="corteParcialForm.invalid || procesandoCorteParcial">
+            <i class="fas fa-cut"></i><span>Generar corte parcial</span>
+        </button>
+        <button *ngIf="corteParcialData" type="button" class="am-btn am-btn--main" (click)="nuevoCorteParcial()">
+            <i class="fas fa-sync-alt"></i><span>Nuevo corte parcial</span>
+        </button>
+        </footer>
+    </div>
+</ng-template>
+
+<!-- Modal Cerrar Turno -->
+<ng-template #modalCerrarTurno let-modal>
+    <div class="am am--form am--orange">
+        <header class="am-fhead">
+            <span class="am-ico"><i class="fas fa-door-closed"></i></span>
+            <div class="am-titles">
+                <h5 class="am-title">Cerrar Turno De Caja</h5>
+                <span class="am-desc">Finaliza el turno con el efectivo contado</span>
+            </div>
+            <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <div class="am-fbody">
+        <div class="esp esp--arriba" *ngIf="saldoEsperadoCerrar != null">
+            <span class="esp-ico"><i class="fas fa-calculator"></i></span>
+            <div class="esp-txt">
+                <small>Saldo Esperado</small>
+                <b>{{ formatearMoneda(saldoEsperadoCerrar) }}</b>
+                <em>Efectivo que debe haber en la caja según los movimientos registrados del turno.</em>
+            </div>
+            <div class="esp-res" [class.esp-res--ok]="diferenciaCerrar === 0" [class.esp-res--mas]="diferenciaCerrar > 0" [class.esp-res--menos]="diferenciaCerrar < 0">
+                <i class="fas" [ngClass]="diferenciaCerrar == null ? 'fa-hand-holding-usd' : (diferenciaCerrar === 0 ? 'fa-check-circle' : (diferenciaCerrar > 0 ? 'fa-arrow-circle-up' : 'fa-arrow-circle-down'))"></i>
+                <span><small>Resultado Del Conteo</small>{{ diferenciaCerrar == null ? 'Captura el monto contado' : (diferenciaCerrar === 0 ? 'El conteo coincide' : (diferenciaCerrar > 0 ? 'Sobrante de ' + formatearMoneda(diferenciaCerrar) : 'Faltante de ' + formatearMoneda(-diferenciaCerrar))) }}</span>
+            </div>
+        </div>
+        <form [formGroup]="cerrarTurnoForm">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">Caja <span class="field-req" aria-hidden="true">*</span></span>
+                        <dx-select-box
+                            [dataSource]="listaCajasCerrarTurno"
+                            displayExpr="text"
+                            valueExpr="id"
+                            formControlName="idCaja"
+                            placeholder="Selecciona una caja..."
+                            searchEnabled="true"
+                            searchMode="contains"
+                            [showClearButton]="true"
+                            class="dx-select-box-custom dx-select-box-turno">
+                        </dx-select-box>
+                        <div *ngIf="listaCajasCerrarTurno.length === 0" class="text-muted small mt-1">No hay cajas con turno abierto.</div>
+                    </label>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="field">
+                        <span class="field-label text-white">¿Cuánto Dinero Hay En La Caja? <span class="field-req" aria-hidden="true">*</span></span>
+                        <div class="input-sleek">
+                            <i class="fas fa-dollar-sign"></i>
+                            <input class="sleek-control" type="text" inputmode="decimal" autocomplete="off" placeholder="0" (input)="onMontoTurnosInput($event, 'cerrar', 'fondoContado')" (blur)="onMontoTurnosBlur($event, 'cerrar', 'fondoContado')" />
+                            <span class="sleek-line"></span>
+                        </div>
+                        <small class="field-ayuda">Cuenta los billetes y monedas que hay en la caja y escribe el total.</small>
+                    </label>
+                </div>
+                <div class="col-12">
+                    <label class="field">
+                        <span class="field-label text-white">{{ cierreForzado ? 'Motivo Del Cierre' : 'Observaciones' }} <span class="field-req" *ngIf="cierreForzado" aria-hidden="true">*</span></span>
+                        <div class="input-sleek">
+                            <i class="fas fa-comment-alt"></i>
+                            <input formControlName="observaciones" class="sleek-control" type="text" [placeholder]="cierreForzado ? 'Ej. El cajero terminó su jornada sin cerrar...' : 'Observaciones del cierre...'" />
+                            <span class="sleek-line"></span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </form>
+        </div>
+        <footer class="am-foot">
+        <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModal()">
+            <i class="fas fa-times"></i><span>Cancelar</span>
+        </button>
+        <button type="button" class="am-btn am-btn--main" (click)="guardarCerrarTurno()" [disabled]="cerrarTurnoForm.invalid">
+            <i class="fas fa-door-closed"></i><span>Cerrar Turno</span>
+        </button>
+        </footer>
+    </div>
+</ng-template>
+
+<!-- Modal Consultar saldo caja -->
+<ng-template #modalConsultarSaldoCaja let-modal>
+    <div class="am am--info am--violet">
+        <header class="am-hero am-hero--slim">
+            <div class="am-hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="am-hero-top">
+                <span class="am-ico"><i class="fas fa-wallet"></i></span>
+                <div class="am-titles">
+                    <h5 class="am-title">Consultar Saldo De Caja</h5>
+                    <span class="am-desc">Efectivo disponible en una caja</span>
+                </div>
+                <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </header>
+        <div class="am-body">
+        <div *ngIf="!saldoCajaData">
+            <div class="form-indication form-indication--info">
+                <i class="fas fa-wallet"></i>
+                <span>Consulta el saldo actual de efectivo en una caja. Requiere que la caja tenga turno abierto.</span>
+            </div>
+            <form [formGroup]="consultarSaldoCajaForm">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="field">
+                            <span class="field-label text-white">Caja <span class="field-req" aria-hidden="true">*</span></span>
+                            <dx-select-box
+                                [dataSource]="listaCajasSaldo"
+                                displayExpr="text"
+                                valueExpr="id"
+                                formControlName="idCaja"
+                                placeholder="Selecciona una caja..."
+                                searchEnabled="true"
+                                searchMode="contains"
+                                [showClearButton]="true"
+                                class="dx-select-box-custom dx-select-box-caja">
+                            </dx-select-box>
+                            <div *ngIf="listaCajasSaldo.length === 0" class="text-muted small mt-1">No hay cajas en catálogo con estatus operativo (1 o 2).</div>
+                        </label>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div *ngIf="saldoCajaData" class="saldo-caja-result">
+            <div class="saldo-caja-section">
+                <h5 class="saldo-caja-title"><i class="fas fa-coins"></i> Saldo de caja</h5>
+                <div class="saldo-caja-grid">
+                    <div class="saldo-caja-item" *ngIf="saldoCajaData.saldo != null">
+                        <span class="saldo-caja-label">Saldo</span>
+                        <span class="saldo-caja-value">{{ formatearMoneda(saldoCajaData.saldo) }}</span>
+                    </div>
+                    <div class="saldo-caja-item" *ngIf="saldoCajaData.efectivo != null">
+                        <span class="saldo-caja-label">Efectivo</span>
+                        <span class="saldo-caja-value">{{ formatearMoneda(saldoCajaData.efectivo) }}</span>
+                    </div>
+                    <div class="saldo-caja-item" *ngIf="saldoCajaData.total != null">
+                        <span class="saldo-caja-label">Total</span>
+                        <span class="saldo-caja-value">{{ formatearMoneda(saldoCajaData.total) }}</span>
+                    </div>
+                </div>
+                <div class="saldo-caja-raw" *ngIf="saldoCajaData && saldoCajaData.saldo == null && saldoCajaData.efectivo == null && saldoCajaData.total == null">
+                    <pre class="saldo-caja-json">{{ saldoCajaData | json }}</pre>
+                </div>
+            </div>
+        </div>
+        </div>
+        <footer class="am-foot">
+        <button type="button" class="am-btn am-btn--ghost" (click)="saldoCajaData ? nuevaConsultaSaldoCaja() : cerrarModal()">
+            <i class="fas fa-arrow-left" *ngIf="saldoCajaData"></i>
+            <i class="fas fa-times" *ngIf="!saldoCajaData"></i>
+            <span>{{ saldoCajaData ? 'Nueva consulta' : 'Cancelar' }}</span>
+        </button>
+        <button *ngIf="!saldoCajaData" type="button" class="am-btn am-btn--main" (click)="buscarSaldoCaja()" [disabled]="consultarSaldoCajaForm.invalid || consultandoSaldoCaja">
+            <i class="fas fa-search" *ngIf="!consultandoSaldoCaja"></i>
+            <i class="fas fa-spinner fa-spin" *ngIf="consultandoSaldoCaja"></i>
+            <span>{{ consultandoSaldoCaja ? 'Consultando...' : 'Consultar' }}</span>
+        </button>
+        </footer>
+    </div>
+</ng-template>
+
+<!-- Ficha de turno (misma jerarquía visual que Resumen: saldo-result-content + saldo-section) -->
+<ng-template #fichaTurno let-turno="turno">
+    <div class="tfx" *ngIf="turno">
+        <!-- 1. Caja, estatus y dinero en un solo bloque -->
+        <section class="tfx-hero" [style.--c]="turno.estatusTurnoColor || turno.colorEstatusTurno || '#64748b'">
+            <div class="tfx-hero-top">
+                <span class="tfx-hero-ico"><i class="fas fa-cash-register"></i></span>
+                <div class="tfx-hero-txt">
+                    <small>Caja {{ turno.codigoCaja || '' }}</small>
+                    <b>{{ limpiarTextoTurno(turno.nombreCaja) || '—' }}</b>
+                </div>
+                <span class="tfx-est" *ngIf="turno.nombreEstatusTurno || turno.codigoEstatusTurno"><i></i>{{ turno.nombreEstatusTurno || turno.codigoEstatusTurno }}</span>
+            </div>
+            <div class="tfx-money">
+                <div class="tfx-m tfx-m--verde" *ngIf="turno.fondoInicial != null"><small>Abrió Con</small><b>{{ formatearMoneda(turno.fondoInicial) }}</b></div>
+                <div class="tfx-m tfx-m--oro" *ngIf="turno.fondoContado != null"><small>Contado</small><b>{{ formatearMoneda(turno.fondoContado) }}</b></div>
+                <div class="tfx-m tfx-m--azul" *ngIf="turno.fondoCierre != null"><small>Cerró Con</small><b>{{ formatearMoneda(turno.fondoCierre) }}</b></div>
+                <div class="tfx-m" *ngIf="turno.diferencia != null && turno.fechaCierre" [class.tfx-m--verde]="(turno.diferencia || 0) >= 0" [class.tfx-m--rojo]="(turno.diferencia || 0) < 0"><small>Diferencia</small><b>{{ formatearMoneda(turno.diferencia) }}</b></div>
+                <div class="tfx-m tfx-m--gris"><small>Operaciones</small><b>{{ turno.numeroOperaciones ?? 0 }}</b></div>
+            </div>
+        </section>
+
+        <!-- 2. Motivo de la suspensión (solo si hubo) -->
+        <section class="tf-susp" *ngIf="turnoSuspendido(turno) && motivosSuspension(turno.observaciones).length">
+            <span class="tf-susp-ico"><i class="fas fa-pause"></i></span>
+            <div><small>Motivo De La Suspensión</small><p *ngFor="let m of motivosSuspension(turno.observaciones)">{{ m }}</p></div>
+        </section>
+
+        <!-- 3. Datos del turno en una sola tarjeta -->
+        <section class="tfx-datos" [class.tfx-datos--5]="!turno.fechaCierre">
+            <div class="tfx-d">
+                <span class="tfx-d-ico tfx-d-ico--usr">{{ tfIniciales(textoNombreUsuarioTurno(turno)) }}</span>
+                <div><small>Usuario Del Turno</small><b>{{ textoNombreUsuarioTurno(turno) }}</b></div>
+            </div>
+            <div class="tfx-d">
+                <span class="tfx-d-ico tfx-d-ico--cli"><i class="fas fa-building"></i></span>
+                <div><small>Cliente</small><b>{{ textoNombreClienteTurno(turno) }}</b><em *ngIf="limpiarTextoTurno(turno.rfcCliente)">RFC {{ limpiarTextoTurno(turno.rfcCliente) }}</em></div>
+            </div>
+            <div class="tfx-d">
+                <span class="tfx-d-ico tfx-d-ico--bov"><i class="fas fa-university"></i></span>
+                <div><small>Bóveda Del Día</small><b>{{ fechaTurnoSoloFecha(turno.fechaTesoreria, '—') }}</b><em *ngIf="turno.fondoInicialTesoreria != null">Abrió con {{ formatearMoneda(turno.fondoInicialTesoreria) }}</em></div>
+            </div>
+            <div class="tfx-d">
+                <span class="tfx-d-ico tfx-d-ico--ab"><i class="fas fa-lock-open"></i></span>
+                <div><small>Apertura</small><b>{{ fechaTurnoIsoMostrar(turno.fechaApertura, '—') }}</b></div>
+            </div>
+            <div class="tfx-d" *ngIf="turno.fechaCierre">
+                <span class="tfx-d-ico" [class.tfx-d-ico--ce]="turno.fechaCierre"><i class="fas fa-lock"></i></span>
+                <div><small>Cierre</small><b>{{ turno.fechaCierre ? fechaTurnoIsoMostrar(turno.fechaCierre, '—') : 'Turno abierto' }}</b></div>
+            </div>
+            <div class="tfx-d">
+                <span class="tfx-d-ico"><i class="fas fa-pen"></i></span>
+                <div><small>Última Actualización</small><b>{{ fechaTurnoIsoMostrar(turno.fechaActualizacion, '—') }}</b></div>
+            </div>
+        </section>
+
+        <!-- 4. Bitácora (observaciones, una por línea) -->
+        <section class="tfx-bit" *ngIf="lineasObs(turno.observaciones, !turnoSuspendido(turno)).length">
+            <h6><i class="fas fa-stream"></i> Bitácora Del Turno</h6>
+            <ul>
+                <li *ngFor="let l of lineasObs(turno.observaciones, !turnoSuspendido(turno))" [class.tfx-bit--in]="tipoLinea(l) === 1" [class.tfx-bit--out]="tipoLinea(l) === -1">
+                    <i class="fas" [ngClass]="tipoLinea(l) === 1 ? 'fa-arrow-up' : (tipoLinea(l) === -1 ? 'fa-arrow-down' : 'fa-circle')"></i><span>{{ l }}</span>
+                </li>
+            </ul>
+        </section>
+    </div>
+</ng-template>
+
+<!-- Modal: mi turno de caja -->
+<ng-template #modalMiTurnoActivo let-modal>
+    <div class="am am--info am--violet">
+        <header class="am-hero am-hero--slim">
+            <div class="am-hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="am-hero-top">
+                <span class="am-ico"><i class="fas fa-user-clock"></i></span>
+                <div class="am-titles">
+                    <h5 class="am-title">Mi Turno De Caja</h5>
+                    <span class="am-desc">Tu turno de caja en curso</span>
+                </div>
+                <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModalMiTurno()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </header>
+        <div class="am-body">
+        <div *ngIf="loadingMiTurnoActivo" class="historial-loading">
+            <i class="fas fa-spinner fa-spin"></i>
+            <div>Consultando tu turno…</div>
+        </div>
+        <ng-container *ngIf="!loadingMiTurnoActivo && miTurnoActivo">
+            <ng-container *ngTemplateOutlet="fichaTurno; context: { turno: miTurnoActivo }"></ng-container>
+        </ng-container>
+        <div *ngIf="!loadingMiTurnoActivo && !miTurnoActivo" class="turno-ficha-empty">
+            <i class="fas fa-info-circle"></i>
+            <p class="mb-0">No tienes un turno activo asignado a tu usuario en este momento.</p>
+        </div>
+        </div>
+        <footer class="am-foot">
+        <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModalMiTurno()">
+            <i class="fas fa-times"></i>
+            <span>Cerrar</span>
+        </button>
+        <button type="button" class="am-btn am-btn--main" (click)="cargarMiTurnoActivo()" [disabled]="loadingMiTurnoActivo">
+            <i class="fas fa-sync-alt" [class.fa-spin]="loadingTurnosActivos"></i>
+            <span>Actualizar</span>
+        </button>
+        </footer>
+    </div>
+</ng-template>
+
+<!-- Modal: detalle del turno (por id) -->
+<ng-template #modalDetalleTurno let-modal>
+    <div class="am am--info am--blue">
+        <header class="am-hero am-hero--slim">
+            <div class="am-hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="am-hero-top">
+                <span class="am-ico"><i class="fas fa-id-card"></i></span>
+                <div class="am-titles">
+                    <h5 class="am-title">Detalle Del Turno</h5>
+                    <span class="am-desc">Datos completos del turno de caja</span>
+                </div>
+                <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModalDetalleTurno()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </header>
+        <div class="am-body">
+        <div *ngIf="loadingDetalleTurno" class="historial-loading">
+            <i class="fas fa-spinner fa-spin"></i>
+            <div>Cargando información…</div>
+        </div>
+        <ng-container *ngIf="!loadingDetalleTurno && detalleTurnoData">
+            <ng-container *ngTemplateOutlet="fichaTurno; context: { turno: detalleTurnoData }"></ng-container>
+        </ng-container>
+        <div *ngIf="!loadingDetalleTurno && !detalleTurnoData" class="turno-ficha-empty">
+            <i class="fas fa-exclamation-circle"></i>
+            <p class="mb-0">No se pudo mostrar la información del turno.</p>
+        </div>
+        </div>
+        <footer class="am-foot">
+        <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModalDetalleTurno()">
+            <i class="fas fa-times"></i>
+            <span>Cerrar</span>
+        </button>
+        </footer>
+    </div>
+</ng-template>
+
+<!-- Modal Resumen turno (igual estructura que Bóveda - Resumen) -->
+<ng-template #modalResumenTurno let-modal>
+    <div class="am am--info am--violet">
+        <header class="am-hero am-hero--slim">
+            <div class="am-hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="am-hero-top">
+                <span class="am-ico"><i class="fas fa-chart-pie"></i></span>
+                <div class="am-titles">
+                    <h5 class="am-title">Resumen Del Turno</h5>
+                    <span class="am-desc">Totales y movimientos del turno</span>
+                </div>
+                <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModalResumen()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </header>
+        <div class="am-body">
+        <div *ngIf="loadingResumenTurno" class="historial-loading">
+            <i class="fas fa-spinner fa-spin"></i>
+            <div>Cargando resumen...</div>
+        </div>
+        <div *ngIf="!loadingResumenTurno && resumenTurnoSinDatos" class="turno-ficha-empty resumen-turno-sin-datos" role="status">
+            <i class="fas fa-info-circle" aria-hidden="true"></i>
+            <p class="mb-1 fw-semibold">No hay resumen y saldos para este turno</p>
+            <p class="mb-0 resumen-turno-sin-datos-hint">
+                Puede deberse a que el turno ya no está disponible o aún no hay datos consolidados. Vuelve a intentar más tarde o revisa el detalle del turno.
+            </p>
+        </div>
+        <div *ngIf="!loadingResumenTurno && resumenTurnoData" class="tf">
+            <div class="tf-saldo">
+                <div class="tf-saldo-main">
+                    <small>Saldo Actual En Caja</small>
+                    <b>{{ resumenTurnoData.saldoActual != null ? formatearMoneda(resumenTurnoData.saldoActual) : '—' }}</b>
+                    <span>Efectivo que debería haber ahora en la caja</span>
+                </div>
+                <div class="tf-saldo-ops" *ngIf="(resumenTurnoData.turno?.numeroOperaciones ?? resumenTurnoData.numeroOperaciones) != null">
+                    <b>{{ resumenTurnoData.turno?.numeroOperaciones ?? resumenTurnoData.numeroOperaciones }}</b>
+                    <small>Operaciones</small>
+                </div>
+            </div>
+            <div class="tf-dinero">
+                <div class="tf-m tf-m--verde" *ngIf="resumenTurnoData.fondoInicial != null">
+                    <small><i class="fas fa-play"></i> Abrió Con</small><b>{{ formatearMoneda(resumenTurnoData.fondoInicial) }}</b>
+                </div>
+                <div class="tf-m" *ngIf="resumenTurnoData.diferenciaParcial != null"
+                    [class.tf-m--verde]="(resumenTurnoData.diferenciaParcial || 0) >= 0" [class.tf-m--rojo]="(resumenTurnoData.diferenciaParcial || 0) < 0">
+                    <small><i class="fas" [ngClass]="(resumenTurnoData.diferenciaParcial || 0) >= 0 ? 'fa-arrow-up' : 'fa-arrow-down'"></i> Diferencia Parcial</small>
+                    <b>{{ formatearMoneda(resumenTurnoData.diferenciaParcial) }}</b>
+                </div>
+                <div class="tf-m tf-m--oro" *ngIf="resumenTurnoData.fondoContado != null">
+                    <small><i class="fas fa-coins"></i> Contado</small><b>{{ formatearMoneda(resumenTurnoData.fondoContado) }}</b>
+                </div>
+                <div class="tf-m tf-m--azul" *ngIf="resumenTurnoData.fondoCierre != null">
+                    <small><i class="fas fa-door-closed"></i> Cerró Con</small><b>{{ formatearMoneda(resumenTurnoData.fondoCierre) }}</b>
+                </div>
+            </div>
+        </div>
+        </div>
+        <footer class="am-foot">
+        <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModalResumen()">
+            <i class="fas fa-times"></i><span>Cerrar</span>
+        </button>
+        </footer>
+    </div>
+</ng-template>
+
+<!-- Modal Movimientos turno (igual estructura que Bóveda - Historial) -->
+<ng-template #modalMovimientosTurno let-modal>
+    <div class="am am--info am--teal">
+        <header class="am-hero am-hero--slim">
+            <div class="am-hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="am-hero-top">
+                <span class="am-ico"><i class="fas fa-list-alt"></i></span>
+                <div class="am-titles">
+                    <h5 class="am-title">Movimientos Del Turno</h5>
+                    <span class="am-desc">Entradas y salidas de efectivo del turno</span>
+                </div>
+                <span class="am-chip"><i class="fas fa-list"></i>{{ movimientosTurnoData.length }} movimiento{{ movimientosTurnoData.length !== 1 ? 's' : '' }}</span>
+                <button type="button" class="am-close" aria-label="Cerrar" (click)="cerrarModalMovimientos()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </header>
+        <div class="am-body">
+        <div *ngIf="loadingMovimientosTurno" class="historial-loading">
+            <i class="fas fa-spinner fa-spin"></i>
+            <div>Cargando movimientos...</div>
+        </div>
+        <div *ngIf="!loadingMovimientosTurno && movimientosTurnoData.length === 0" class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-inbox"></i>
+            </div>
+            <div class="empty-text">No hay movimientos registrados para este turno.</div>
+        </div>
+        <div *ngIf="!loadingMovimientosTurno && movimientosTurnoData.length > 0" class="tf">
+            <div class="tf-dinero tf-dinero--3">
+                <div class="tf-m tf-m--verde tf-m--big"><span class="tf-m-ico"><i class="fas fa-arrow-up"></i></span><small>Entró A La Caja</small><b>{{ formatearMoneda(tfTotalMov(1)) }}</b></div>
+                <div class="tf-m tf-m--rojo tf-m--big"><span class="tf-m-ico"><i class="fas fa-arrow-down"></i></span><small>Salió De La Caja</small><b>{{ formatearMoneda(tfTotalMov(-1)) }}</b></div>
+                <div class="tf-m tf-m--violeta tf-m--big"><span class="tf-m-ico"><i class="fas fa-equals"></i></span><small>Movimiento Neto</small><b>{{ formatearMoneda(tfTotalMov(1) - tfTotalMov(-1)) }}</b></div>
+            </div>
+            <h6 class="tf-tit"><i class="fas fa-stream"></i> Línea De Movimientos</h6>
+            <ol class="tf-mov">
+                <li *ngFor="let m of movimientosTurnoData; let i = index" [class.tf-mov--sale]="movSale(m)" [style.--i]="i">
+                    <span class="tf-mov-n">#{{ i + 1 }}</span><span class="tf-mov-ico"><i class="fas" [ngClass]="movSale(m) ? 'fa-arrow-down' : 'fa-arrow-up'"></i></span>
+                    <div class="tf-mov-txt">
+                        <span class="tf-mov-tipo">{{ movSale(m) ? 'Salida' : 'Entrada' }}{{ m.tipo ? ' · ' + m.tipo : '' }}</span><b>{{ m.concepto || m.tipoMovimiento?.nombre || m.descripcion || 'Movimiento' }}</b>
+                        <small *ngIf="m.fecha || m.fechaMovimiento"><i class="fas fa-clock"></i> {{ formatearFechaHora(m.fecha || m.fechaMovimiento) }}<ng-container *ngIf="m.usuario"> · {{ m.usuario }}</ng-container></small>
+                    </div>
+                    <span class="tf-mov-monto">{{ movSale(m) ? '−' : '+' }}{{ formatearMoneda(Math.abs(+m.monto || 0)) }}</span>
+                </li>
+            </ol>
+        </div>
+        </div>
+        <footer class="am-foot">
+        <button type="button" class="am-btn am-btn--ghost" (click)="cerrarModalMovimientos()">
+            <i class="fas fa-times"></i><span>Cerrar</span>
+        </button>
+        </footer>
+    </div>
+</ng-template>

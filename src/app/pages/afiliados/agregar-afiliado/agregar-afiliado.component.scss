@@ -1,0 +1,104 @@
+@import '../../formulario-admin';
+
+// Asterisco obligatorio (marca corporativa)
+.field-req {
+  color: #e40041;
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+// Textarea alineado al patrón input-sleek
+.input-sleek--textarea {
+  align-items: flex-start;
+  padding-top: 10px;
+  padding-bottom: 10px;
+
+  > i {
+    margin-top: 6px;
+  }
+}
+
+.sleek-control--textarea {
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.45;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+// Secciones (mismo patrón que agregar-maquina)
+.form-section {
+  margin-bottom: 28px;
+
+  &:last-of-type {
+    margin-bottom: 8px;
+  }
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.section-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(228, 0, 65, 0.2) 0%, rgba(228, 0, 65, 0.1) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  i {
+    color: #ff1a5b;
+    font-size: 18px;
+  }
+}
+
+.section-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0;
+}
+
+.section-line {
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255, 26, 91, 0.3) 0%, transparent 100%);
+  border-radius: 1px;
+}
+
+// Uploader (mismo bloque que agregar-maquina / agregar-sala)
+@media (max-width: 768px) {
+  .pf-uploader {
+    min-height: 170px;
+  }
+
+  .pf-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pf-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .pf-empty {
+    grid-template-columns: 46px 1fr;
+    grid-template-rows: auto auto;
+  }
+
+  .pf-cta {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+
+.dc.is-busy { cursor: progress; }

@@ -1,0 +1,355 @@
+<div class="casino" [@fadeInRight]>
+  <!-- Ambiente -->
+  <div class="ambient" aria-hidden="true">
+    <span class="glow g1"></span><span class="glow g2"></span><span class="glow g3"></span>
+    <span class="suit-bg sb1">♠</span><span class="suit-bg sb2">♥</span><span class="suit-bg sb3">♦</span><span class="suit-bg sb4">♣</span>
+  </div>
+
+  <div class="container-fluid px-0 position-relative">
+
+    <!-- ================= JACKPOT ================= -->
+    <section class="jackpot mb-4">
+      <div class="bulbs" aria-hidden="true"></div>
+      <div class="jackpot-inner">
+        <div class="row g-4 align-items-center">
+
+          <div class="col-12 col-lg-8 order-2 order-lg-1">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+              <span class="tag-live"><i class="fas fa-circle"></i>En vivo</span>
+              <span class="tag" *ngIf="data?.periodo as p"><i class="fas fa-calendar-alt"></i>{{ p.fechaInicio }} – {{ p.fechaFin }}</span>
+              <span class="tag" *ngIf="lastUpdated"><i class="fas fa-sync-alt"></i>{{ formatearHoraActualizacion() }}</span>
+            </div>
+
+            <p class="greet mb-1">{{ saludo }}, <strong>{{ nombreUsuario }}</strong> · {{ fechaHoyLarga }}</p>
+            <h1 class="jp-label mb-2"><i class="fas fa-crown"></i>Ingreso Bruto del Periodo</h1>
+
+            <div class="row g-3 align-items-center">
+              <div class="col-12 col-md-auto">
+                <div class="jp-display">
+                  <span class="jp-value">{{ formatearMoneda(anim['ggr']) }}</span>
+                </div>
+              </div>
+
+              <!-- Relleno: rodillos + resumen de la mesa -->
+              <div class="col-12 col-md">
+                <div class="jp-side">
+                  <div class="jp-reels d-none d-sm-flex" aria-hidden="true">
+                    <div class="jr"><div class="jr-strip"><span>7</span><span>♦</span><span>★</span><span>♠</span><span>7</span></div></div>
+                    <div class="jr"><div class="jr-strip"><span>7</span><span>♥</span><span>★</span><span>♣</span><span>7</span></div></div>
+                    <div class="jr"><div class="jr-strip"><span>7</span><span>♠</span><span>★</span><span>♦</span><span>7</span></div></div>
+                  </div>
+                  <ul class="jp-facts list-unstyled mb-0">
+                    <li><i class="fas fa-coins"></i><span>Apostado</span><strong>{{ formatearMoneda(data?.kpis?.totalApuestas) }}</strong></li>
+                    <li><i class="fas fa-trophy"></i><span>Premios</span><strong>{{ formatearMoneda(data?.kpis?.totalGanancias) }}</strong></li>
+                    <li><i class="fas fa-star"></i><span>Máquina líder</span><strong class="text-truncate">{{ rankingMaquinas[0]?.nombre || 'Sin jugadas aún' }}</strong></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-2 g-sm-3 mt-3">
+              <div class="col-12 col-sm-6 col-md-4">
+                <div class="jp-mini jm-red">
+                  <span class="jm-icon"><i class="fas fa-hand-holding-usd"></i></span>
+                  <div class="jm-body">
+                    <span class="lab">Ingreso Neto</span>
+                    <span class="val">{{ formatearMoneda(anim['ngr']) }}</span>
+                    <span class="jm-note">Después de bonos</span>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6 col-md-4">
+                <div class="jp-mini jm-blue">
+                  <span class="jm-icon"><i class="fas fa-users"></i></span>
+                  <div class="jm-body">
+                    <span class="lab">Jugadores Activos</span>
+                    <span class="val">{{ formatearEntero(anim['jugadoresActivos']) }}</span>
+                    <span class="jm-note">Pico diario {{ formatearEntero(data?.kpis?.dauMaximo) }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="jp-mini jm-gold">
+                  <span class="jm-icon"><i class="fas fa-percentage"></i></span>
+                  <div class="jm-body">
+                    <span class="lab">Pago a Jugadores</span>
+                    <span class="val">{{ payoutPct | number: '1.0-1' }}%</span>
+                    <span class="jm-bar"><span [style.width.%]="payoutPct"></span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-4 order-1 order-lg-2 d-flex justify-content-center">
+            <div class="wheel-wrap">
+              <div class="wheel"><div class="wheel-hub"><i class="fas fa-star"></i></div></div>
+              <span class="wheel-pointer"></span>
+              <span class="fchip fc1"></span><span class="fchip fc2"></span><span class="fchip fc3"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cinta LED -->
+      <div class="ticker" aria-label="Indicadores Rápidos">
+        <div class="ticker-track">
+          <ng-container *ngFor="let vuelta of [0, 1]">
+            <span class="tick" *ngFor="let c of cintaIndicadores">
+              <i class="fas" [ngClass]="c.icono"></i>{{ c.texto }} <strong>{{ c.valor }}</strong><em>◆</em>
+            </span>
+          </ng-container>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Filtros ================= -->
+    <section class="felt pl-red mb-4" [formGroup]="filterForm">
+      <span class="corner tl">A<br>♦</span><span class="corner br">A<br>♦</span>
+      <div class="row g-3 align-items-end">
+        <div class="col-12">
+          <span class="lbl">Elige tu periodo</span>
+          <div class="row g-3">
+            <div class="col-12 col-md-4">
+              <button type="button" class="btn-soft bs-red w-100" (click)="presetHoy()">
+                <div class="btn-action-icon"><i class="fas fa-calendar-day"></i></div>
+                <div class="btn-action-text">
+                  <span class="btn-action-label">Hoy</span>
+                  <span class="btn-action-desc">Solo el día actual</span>
+                </div>
+              </button>
+            </div>
+            <div class="col-12 col-md-4">
+              <button type="button" class="btn-soft bs-blue w-100" (click)="presetSemanaActual()">
+                <div class="btn-action-icon"><i class="fas fa-calendar-week"></i></div>
+                <div class="btn-action-text">
+                  <span class="btn-action-label">Semana Actual</span>
+                  <span class="btn-action-desc">De lunes a domingo</span>
+                </div>
+              </button>
+            </div>
+            <div class="col-12 col-md-4">
+              <button type="button" class="btn-soft bs-gold w-100" (click)="presetMesActual()">
+                <div class="btn-action-icon"><i class="fas fa-calendar-alt"></i></div>
+                <div class="btn-action-text">
+                  <span class="btn-action-label">Mes Actual</span>
+                  <span class="btn-action-desc">Mes calendario en curso</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="lbl" for="dIni">Desde</label>
+          <div class="field"><i class="fas fa-calendar-day"></i><input id="dIni" type="date" formControlName="fechaInicio" /></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="lbl" for="dFin">Hasta</label>
+          <div class="field"><i class="fas fa-calendar-check"></i><input id="dFin" type="date" formControlName="fechaFin" /></div>
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="lbl" for="dCli">Cliente</label>
+          <div class="field">
+            <i class="fas fa-building"></i>
+            <select id="dCli" formControlName="idCliente">
+              <option *ngFor="let c of listaClientes" [ngValue]="c.id">{{ c.text }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-12 col-md-3">
+          <button type="button" class="btn-soft bs-primary w-100" (click)="cargarKpis()" [disabled]="loading">
+            <div class="btn-action-icon">
+              <i class="fas" [ngClass]="loading ? 'fa-spinner fa-spin' : 'fa-sync-alt'"></i>
+            </div>
+            <div class="btn-action-text">
+              <span class="btn-action-label">{{ loading ? 'Cargando…' : 'Aplicar' }}</span>
+              <span class="btn-action-desc">Actualizar con fechas y cliente</span>
+            </div>
+          </button>
+        </div>
+      </div>
+      <p class="scope mb-0 mt-3" *ngIf="data?.alcance as alc">
+        <i class="fas fa-sitemap me-1"></i>Incluye {{ alc.clientesIncluidos?.length || 0 }} cliente(s) desde el cliente base #{{ alc.clienteBase }}
+      </p>
+    </section>
+
+    <div [class.dimmed]="loading">
+
+      <!-- ================= Naipes ================= -->
+      <section class="row g-3 g-xl-4 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+          <article class="card-play cp-red">
+            <span class="corner tl">A<br>♥</span><span class="corner br">A<br>♥</span>
+            <div class="cp-icon"><i class="fas fa-exchange-alt"></i></div>
+            <span class="cp-lab">Flujo de Efectivo Neto</span>
+            <span class="cp-val" [class.neg]="(data?.kpis?.netCashFlow || 0) < 0">{{ formatearMoneda(anim['netCashFlow']) }}</span>
+            <div class="flow"><span [style.width.%]="pctDepositos"></span></div>
+            <div class="cp-foot">
+              <span><i class="fas fa-arrow-down in"></i>{{ formatearMoneda(data?.kpis?.totalDepositos) }}</span>
+              <span><i class="fas fa-arrow-up out"></i>{{ formatearMoneda(data?.kpis?.totalRetiros) }}</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <article class="card-play cp-gold">
+            <span class="corner tl">K<br>♦</span><span class="corner br">K<br>♦</span>
+            <div class="cp-icon"><i class="fas fa-coins"></i></div>
+            <span class="cp-lab">Apuestas vs Premios</span>
+            <span class="cp-val">{{ formatearMoneda(data?.kpis?.totalApuestas) }}</span>
+            <div class="flow flow-gold"><span [style.width.%]="payoutPct"></span></div>
+            <div class="cp-foot">
+              <span>Premios</span><strong>{{ formatearMoneda(data?.kpis?.totalGanancias) }}</strong>
+            </div>
+          </article>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <article class="card-play cp-pink">
+            <span class="corner tl">Q<br>♠</span><span class="corner br">Q<br>♠</span>
+            <div class="cp-icon"><i class="fas fa-gift"></i></div>
+            <span class="cp-lab">Bonos Entregados</span>
+            <span class="cp-val">{{ formatearMoneda(anim['totalBonos']) }}</span>
+            <div class="cp-foot">
+              <span>Del ingreso bruto</span><strong>{{ formatearNumero(data?.kpis?.bonusToGgrPorcentaje) }}%</strong>
+            </div>
+            <div class="cp-foot pt-0 border-0 mt-1">
+              <span>Ingreso por jugador</span><strong>{{ formatearMoneda(data?.kpis?.arpu) }}</strong>
+            </div>
+          </article>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+          <article class="card-play cp-blue">
+            <span class="corner tl">J<br>♣</span><span class="corner br">J<br>♣</span>
+            <div class="cp-icon"><i class="fas fa-gamepad"></i></div>
+            <span class="cp-lab">Sesiones de Juego</span>
+            <span class="cp-val">{{ formatearEntero(anim['totalSesiones']) }}</span>
+            <div class="cp-foot">
+              <span>Duración media</span><strong>{{ formatearNumero(data?.kpis?.duracionPromedioSesionMin) }} min</strong>
+            </div>
+            <div class="cp-foot pt-0 border-0 mt-1">
+              <span>Nuevos afiliados</span><strong>{{ formatearEntero(data?.kpis?.nuevosAfiliados) }}</strong>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= Fichas de afluencia ================= -->
+      <section class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+          <div class="chip-stat"><span class="poker pk-red"><i class="fas fa-user-friends"></i></span>
+            <div><span class="cs-lab">Promedio Diario de Jugadores</span><span class="cs-val">{{ formatearNumero(data?.kpis?.dauPromedio) }}</span></div></div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="chip-stat"><span class="poker pk-gold"><i class="fas fa-fire"></i></span>
+            <div><span class="cs-lab">Pico Diario de Jugadores</span><span class="cs-val">{{ formatearEntero(data?.kpis?.dauMaximo) }}</span></div></div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="chip-stat"><span class="poker pk-blue"><i class="fas fa-user-check"></i></span>
+            <div><span class="cs-lab">Jugadores Activos</span><span class="cs-val">{{ formatearEntero(data?.kpis?.jugadoresActivos) }}</span></div></div>
+        </div>
+      </section>
+
+      <!-- ================= Pantalla de tendencia ================= -->
+      <section class="screen pl-blue mb-4">
+        <span class="corner tl">10<br>♣</span><span class="corner br">10<br>♣</span>
+        <header class="sc-head">
+          <div>
+            <h2 class="sc-title"><i class="fas fa-chart-area"></i>Tendencia de la Sala</h2>
+            <p class="sc-sub">Ingreso bruto, apuestas y premios del periodo</p>
+          </div>
+          <div class="legend">
+            <span><i class="l-red"></i>Ingreso Bruto</span>
+            <span><i class="l-blue"></i>Apuestas</span>
+            <span><i class="l-gold"></i>Premios</span>
+          </div>
+        </header>
+        <div class="sc-body">
+          <dx-chart *ngIf="serieIngresos.length > 0" [dataSource]="serieIngresos" [palette]="paletaGrafica" class="chart">
+            <dxo-common-series-settings argumentField="periodo" type="spline"></dxo-common-series-settings>
+            <dxi-series valueField="valor" name="Ingreso bruto" type="splineArea"></dxi-series>
+            <dxi-series valueField="apuestas" name="Apuestas"></dxi-series>
+            <dxi-series valueField="ganancias" name="Premios"></dxi-series>
+            <dxo-legend [visible]="false"></dxo-legend>
+            <dxo-tooltip [enabled]="true" [shared]="true"></dxo-tooltip>
+            <dxo-argument-axis><dxo-label overlappingBehavior="rotate" [rotationAngle]="-35"></dxo-label></dxo-argument-axis>
+          </dx-chart>
+          <div *ngIf="serieIngresos.length === 0" class="empty">
+            <div class="mini-reels"><span>7</span><span>7</span><span>7</span></div>
+            <p class="mb-0">Aún no hay jugadas en este periodo</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Podio y promociones ================= -->
+      <section class="row g-3 g-xl-4">
+        <div class="col-12 col-lg-7">
+          <article class="felt pl-gold h-100">
+            <span class="corner tl">K<br>♠</span><span class="corner br">K<br>♠</span>
+            <header class="sc-head mb-3">
+              <div>
+                <h2 class="sc-title"><i class="fas fa-trophy"></i>Máquinas Estrella</h2>
+                <p class="sc-sub">Las cinco con más apuestas</p>
+              </div>
+            </header>
+
+            <ng-container *ngIf="rankingMaquinas.length; else sinRanking">
+              <div class="podium">
+                <div class="pod" *ngFor="let p of podio" [ngClass]="'p' + p.pos">
+                  <span class="pod-medal">{{ p.pos }}</span>
+                  <span class="pod-name text-truncate">{{ p.m.nombre }}</span>
+                  <span class="pod-val">{{ formatearMoneda(p.m.apuestas) }}</span>
+                  <div class="pod-step"><i class="fas fa-crown" *ngIf="p.pos === 1"></i></div>
+                </div>
+              </div>
+              <ul class="rest list-unstyled mb-0" *ngIf="rankingMaquinas.length > 3">
+                <li *ngFor="let m of rankingMaquinas.slice(3); let i = index">
+                  <span class="r-pos">{{ i + 4 }}</span>
+                  <span class="flex-grow-1 text-truncate">{{ m.nombre }}</span>
+                  <span class="r-val">{{ formatearMoneda(m.apuestas) }}</span>
+                </li>
+              </ul>
+            </ng-container>
+            <ng-template #sinRanking>
+              <div class="empty"><i class="fas fa-dice"></i><p class="mb-0">Todavía no hay máquinas con jugadas</p></div>
+            </ng-template>
+          </article>
+        </div>
+
+        <div class="col-12 col-lg-5">
+          <article class="felt pl-pink h-100">
+            <span class="corner tl">Q<br>♥</span><span class="corner br">Q<br>♥</span>
+            <header class="sc-head mb-3">
+              <div>
+                <h2 class="sc-title"><i class="fas fa-gift"></i>Promociones</h2>
+                <p class="sc-sub">Bonos otorgados por estatus</p>
+              </div>
+            </header>
+            <div class="row g-3 align-items-center">
+              <div class="col-12 col-sm-5 d-flex justify-content-center">
+                <div class="donut" [style.background]="donaPromociones">
+                  <div class="donut-in">
+                    <strong>{{ formatearEntero(totalPromociones) }}</strong>
+                    <span>bonos</span>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-7">
+                <ul class="promo list-unstyled mb-0" *ngIf="promocionesEstatus.length; else sinPromo">
+                  <li *ngFor="let p of promocionesEstatus">
+                    <span class="dot" [style.background]="p.color" [style.box-shadow]="'0 0 10px ' + p.color"></span>
+                    <span class="flex-grow-1">{{ p.nombre }}</span>
+                    <span class="pr-c">{{ formatearEntero(p.cantidad) }}</span>
+                    <span class="pr-m">{{ formatearMoneda(p.monto) }}</span>
+                  </li>
+                </ul>
+                <ng-template #sinPromo><p class="empty-txt mb-0">Sin promociones en el periodo</p></ng-template>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

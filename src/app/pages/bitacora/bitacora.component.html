@@ -1,0 +1,106 @@
+<div class="container-fluid ap-page hm-admin" [@fadeInRight]>
+
+  <!-- ================= Encabezado ================= -->
+  <section class="ap-hero mb-4">
+    <span class="ap-corner tl">A<br>♠</span><span class="ap-corner br">A<br>♠</span>
+    <div class="row g-4 align-items-center">
+      <div class="col-12 col-xl-7">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <div class="ap-hero-icon"><i class="fas fa-list-ol"></i></div>
+          <div class="min-w-0 flex-grow-1">
+            <nav class="ap-crumbs mb-1" aria-label="Ruta">
+              <span><i class="fas fa-shield-alt"></i>Administración</span><i class="fas fa-chevron-right sep"></i><span class="now">Bitácora</span>
+            </nav>
+            <h1 class="ap-title mb-1">Registro de Actividad</h1>
+            <p class="ap-sub mb-0">Consulta los movimientos y eventos generados por los usuarios</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-xl-5">
+        <div class="row g-2 g-sm-3">
+          <div class="col-4">
+            <app-stat-card label="Registrados" icon="fas fa-database" tone="red" [value]="totalRegistros"></app-stat-card>
+          </div>
+          <div class="col-4">
+            <app-stat-card label="En Esta Página" icon="fas fa-list-ul" tone="green" [value]="paginaActualData?.length || 0"></app-stat-card>
+          </div>
+          <div class="col-4">
+            <app-stat-card label="Página" icon="fas fa-layer-group" tone="gold" [value]="paginaActual" [total]="totalPaginas"></app-stat-card>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= Listado ================= -->
+    <div class="ap-grid-wrap mt-4">
+                    <dx-data-grid (onCellPrepared)="celdaVacia($event)" #gridContainer id="gridContainer" [columnHidingEnabled]="true" [showBorders]="'true'"
+                        [showColumnLines]="false" [showRowLines]="true" [rowAlternationEnabled]="'true'"
+                        [dataSource]="bitacoraList" [keyExpr]="'id'" [width]="'100%'"
+                        [remoteOperations]="{ paging: true, filtering: true }" [paging]="{ pageSize: pageSize }" [pager]="{ 
+                                showPageSizeSelector: true, 
+                                allowedPageSizes: [20], 
+                                showInfo: true,
+                                infoText: 'Página {0} de {1}', 
+                                visible: true 
+                            }" (onPageIndexChanged)=" onPageIndexChanged($event)"
+                        (onOptionChanged)="onGridOptionChanged($event)">
+                        <dxo-search-panel [visible]="true" [width]="200" placeholder="Buscar..."></dxo-search-panel>
+                        <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[20]"
+                            [showInfo]="true"></dxo-pager>
+                        <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
+                        <dxo-filter-row [visible]="showFilterRow"></dxo-filter-row>
+                        <dxo-load-panel [enabled]="false"></dxo-load-panel>
+                        <dxo-header-filter [visible]="showHeaderFilter"></dxo-header-filter>
+                        <dxo-grouping [autoExpandAll]="true"></dxo-grouping>
+                        <!-- Barra del grid: agrupación, botones propios y buscador -->
+                        <dxo-toolbar>
+                            <dxi-item name="groupPanel" location="before"></dxi-item>
+                            <dxi-item location="after" template="tbContraer"></dxi-item>
+                            <dxi-item location="after" template="tbRestablecer"></dxi-item>
+                            <dxi-item name="searchPanel" location="after"></dxi-item>
+                        </dxo-toolbar>
+                        <div *dxTemplate="let t of 'tbContraer'">
+                            <button (click)="toggleExpandGroups()" type="button" class="ap-tool-btn ap-tool-btn--blue"
+                                ngbTooltip="Abrir o cerrar grupos" placement="top">
+                                <span class="ap-tool-icon"><i class="fas fa-expand"></i></span><span class="ap-tool-label">Contraer Grid</span>
+                            </button>
+                        </div>
+                        <div *dxTemplate="let t of 'tbRestablecer'">
+                            <button (click)="limpiarCampos()" type="button" class="ap-tool-btn ap-tool-btn--gold"
+                                ngbTooltip="Quitar agrupación y recargar" placement="top">
+                                <span class="ap-tool-icon"><i class="fas fa-sync-alt"></i></span><span class="ap-tool-label">Restablecer</span>
+                            </button>
+                        </div>
+                        <dxi-column dataField="modulo" caption="Módulo" alignment="center" [width]="200"></dxi-column>
+                        <dxi-column dataField="accionTexto" caption="Acción" alignment="center"
+                            [width]="250" cellTemplate="accionTag">
+                            <div *dxTemplate="let i of 'accionTag'">
+                                <ng-container *ngIf="i.data.accionTexto as accion">
+                                    <span class="accion-tag"
+                                        [ngClass]="accion === 'Crear' ? 'accion-tag--crear' : accion === 'Actualizar' ? 'accion-tag--actualizar' : 'accion-tag--eliminar'">
+                                        <span class="accion-tag-icon">
+                                            <i class="fas" [ngClass]="accion === 'Crear' ? 'fa-plus' : accion === 'Actualizar' ? 'fa-pen' : 'fa-trash-alt'"></i>
+                                        </span>
+                                        <span class="accion-tag-text">{{ accion }}</span>
+                                        <span class="accion-tag-suit" aria-hidden="true">{{ accion === 'Crear' ? '♣' : accion === 'Actualizar' ? '♠' : '♥' }}</span>
+                                    </span>
+                                </ng-container>
+                            </div>
+                        </dxi-column>
+                        <dxi-column dataField="UserNameUsuario" caption="Usuario" alignment="center"
+                            [width]="250"></dxi-column>
+                        <dxi-column dataField="descripcion" caption="Descripción" alignment="center"></dxi-column>
+                        <dxi-column dataField="fechaCreacion" caption="Fecha" alignment="center" [width]="250"
+                            cellTemplate="fech">
+                            <div *dxTemplate="let i of 'fech' ">
+                                {{i.data.fechaCreacion | date: 'dd/MM/yyyy HH:mm:ss a'}}
+                            </div>
+                        </dxi-column>
+                        <dxo-export [enabled]="false" [allowExportSelectedData]="true"
+                            [texts]="{ exportAll: 'Exportar todos los datos a Excel', exportSelectedRows: 'Exportar filas seleccionadas a Excel' }">
+                        </dxo-export>
+                    </dx-data-grid>
+    </div>
+  </section>
+</div>
+<app-cargando [visible]="loading" texto="Cargando Bitácora"></app-cargando>

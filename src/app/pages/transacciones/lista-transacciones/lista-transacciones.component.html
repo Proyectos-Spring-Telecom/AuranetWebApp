@@ -1,0 +1,218 @@
+<div class="container-fluid ap-page" [@fadeInRight]>
+
+    <!-- ================= Encabezado ================= -->
+    <section class="ap-hero mb-4">
+        <span class="ap-corner tl">A<br>♣</span><span class="ap-corner br">A<br>♣</span>
+        <div class="row g-4 align-items-center">
+            <div class="col-12 col-xl-7">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <div class="ap-hero-icon"><i class="fas fa-exchange-alt"></i></div>
+                    <div class="min-w-0 flex-grow-1">
+                        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+                            <span><i class="fas fa-cash-register"></i>Operación</span><i
+                                class="fas fa-chevron-right sep"></i><span class="now">Transacciones</span>
+                        </nav>
+                        <h1 class="ap-title mb-1">Transacciones</h1>
+                        <p class="ap-sub mb-0">Historial y consulta de movimientos financieros del sistema</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-xl-5">
+                <div class="row g-2 g-sm-3">
+                    <div class="col-4"><app-stat-card label="Registrados" icon="fas fa-database" tone="red"
+                            [value]="totalRegistros"></app-stat-card></div>
+                    <div class="col-4"><app-stat-card label="En Página" icon="fas fa-list" tone="green"
+                            [value]="paginaActualData.length"></app-stat-card></div>
+                    <div class="col-4"><app-stat-card label="Página" icon="fas fa-layer-group" tone="gold"
+                            [value]="paginaActual" [total]="totalPaginas"></app-stat-card></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= Grid ================= -->
+    <div class="ap-grid-wrap mt-4">
+        <dx-data-grid #gridContainer id="gridContainer" [columnHidingEnabled]="true" [showBorders]="'true'"
+            [showColumnLines]="true" [dataSource]="listaTransacciones" [showRowLines]="true"
+            [rowAlternationEnabled]="'true'" [keyExpr]="'id'" [width]="'100%'" [remoteOperations]="{ paging: true }"
+            [paging]="{ pageSize: pageSize }" [pager]="{ 
+                            showPageSizeSelector: true, 
+                            allowedPageSizes: [20], 
+                            showInfo: true,
+                            infoText: 'Página {0} de {1}', 
+                            visible: true 
+                        }" (onPageIndexChanged)="onPageIndexChanged($event)"
+            (onOptionChanged)="onGridOptionChanged($event)">
+            <dxo-search-panel [visible]="true" [width]="200" placeholder="Buscar..."></dxo-search-panel>
+            <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[20]" [showInfo]="true"></dxo-pager>
+            <dxo-group-panel [emptyPanelText]="mensajeAgrupar" [visible]="true"></dxo-group-panel>
+            <dxo-filter-row [visible]="showFilterRow"></dxo-filter-row>
+            <dxo-header-filter [visible]="showHeaderFilter"></dxo-header-filter>
+            <dxo-grouping [autoExpandAll]="true"></dxo-grouping>
+            <dxo-toolbar>
+                <dxi-item name="groupPanel" location="before"></dxi-item>
+                <dxi-item location="after" template="tbContraer"></dxi-item>
+                <dxi-item location="after" template="tbRestablecer"></dxi-item>
+                <dxi-item name="searchPanel" location="after"></dxi-item>
+            </dxo-toolbar>
+            <div *dxTemplate="let t of 'tbContraer'">
+                <button (click)="toggleExpandGroups()" type="button" class="ap-tool-btn ap-tool-btn--blue"
+                    ngbTooltip="Abrir o cerrar grupos" placement="top">
+                    <span class="ap-tool-icon"><i class="fas fa-expand"></i></span><span class="ap-tool-label">Contraer
+                        Grid</span>
+                </button>
+            </div>
+            <div *dxTemplate="let t of 'tbRestablecer'">
+                <button (click)="limpiarCampos()" type="button" class="ap-tool-btn ap-tool-btn--gold"
+                    ngbTooltip="Quitar agrupación y recargar" placement="top">
+                    <span class="ap-tool-icon"><i class="fas fa-sync-alt"></i></span><span
+                        class="ap-tool-label">Restablecer</span>
+                </button>
+            </div>
+            <dxi-column caption="Monto" cellTemplate="monto" alignment="center" dataType="number" [allowSearch]="true"
+                [width]="190"></dxi-column>
+            <dxi-column caption="Contexto" cellTemplate="contextoOperacion" alignment="center" dataType="string"
+                [width]="140" [allowSearch]="true"></dxi-column>
+            <dxi-column caption="Origen" cellTemplate="origen" alignment="center" dataType="string" [width]="160"
+                [allowSearch]="true"></dxi-column>
+            <dxi-column caption="Destino" cellTemplate="destino" alignment="center" dataType="string" [width]="160"
+                [allowSearch]="true"></dxi-column>
+            <dxi-column caption="Usuario" cellTemplate="usuario" alignment="center" dataType="string" [width]="200"
+                [allowSearch]="true"></dxi-column>
+            <dxi-column caption="Fecha Movimiento" cellTemplate="fechaMovimiento" alignment="center" dataType="datetime"
+                [width]="200" [allowSearch]="true"></dxi-column>
+            <dxi-column caption="Tipo Movimiento" cellTemplate="tipoMovimiento" alignment="center" dataType="string"
+                [width]="230" [allowSearch]="true"></dxi-column>
+            <dxi-column caption="Tipo Saldo" cellTemplate="tipoSaldo" alignment="center" dataType="string" [width]="180"
+                [allowSearch]="true"></dxi-column>
+            <dxi-column caption="Concepto" cellTemplate="concepto" alignment="center" dataType="string" [width]="200"
+                [allowSearch]="true"></dxi-column>
+            <dxi-column caption="UUID" cellTemplate="uuidTransaccion" alignment="center" dataType="string" [width]="300"
+                [allowSearch]="true"></dxi-column>
+            <dxi-column caption="ID Turno Caja" cellTemplate="idTurnoCaja" alignment="center" dataType="number"
+                [allowSearch]="true" [visible]="false"></dxi-column>
+            <dxi-column caption="ID Monedero" cellTemplate="idMonedero" alignment="center" dataType="number"
+                [allowSearch]="true" [visible]="false"></dxi-column>
+            <dxi-column caption="ID Bóveda" cellTemplate="idTesoreria" alignment="center" dataType="number"
+                [allowSearch]="true" [visible]="false"></dxi-column>
+            <dxi-column caption="ID Máquina" cellTemplate="idMaquina" alignment="center" dataType="number"
+                [allowSearch]="true" [visible]="false"></dxi-column>
+            <dxi-column caption="Referencia" cellTemplate="referencia" alignment="center" dataType="string"
+                [width]="180" [allowSearch]="true" [visible]="false"></dxi-column>
+            <dxi-column caption="Requiere Autorización" cellTemplate="requirioAutorizacion" alignment="center"
+                dataType="string" [width]="180" [visible]="false"></dxi-column>
+            <dxi-column caption="Dirección IP" cellTemplate="direccionIP" alignment="center" dataType="string"
+                [width]="150" [allowSearch]="true" [visible]="false"></dxi-column>
+
+            <!--
+                        <div *dxTemplate="let row of 'Acciones'" class="d-flex gap-3 justify-content-center">
+                            <div *ngIf="row.data.idMonedero">
+                                <button type="button" id="historialButton" class="btnAcciones" 
+                                    (click)="verHistorialMonedero(row.data.idMonedero, modalHistorialMonedero)" 
+                                    title="Ver Historial del Monedero">
+                                    <i class="fa fa-history"></i>
+                                </button>
+                            </div>
+                            <div *ngIf="!row.data.idMonedero" class="text-muted" style="font-size: 12px; display: flex; align-items: center;">
+                                Sin registro
+                            </div>
+                        </div>
+                        -->
+            <div *dxTemplate="let data of 'id'">
+                <span class="cell-content">{{ data.data.id || 'Sin registro' }}</span>
+            </div>
+            <div *dxTemplate="let data of 'uuidTransaccion'">
+                <span class="cell-content" [title]="data.data.uuidTransaccion || 'Sin registro'">
+                    {{ data.data.uuidTransaccion || 'Sin registro' }}
+                </span>
+            </div>
+            <div *dxTemplate="let data of 'fechaMovimiento'">
+                <span class="cell-content"
+                    [title]="data.data.fechaMovimiento ? formatearFechaHora(data.data.fechaMovimiento) : 'Sin registro'">
+                    {{ data.data.fechaMovimiento ? formatearFechaHora(data.data.fechaMovimiento) : 'Sin registro' }}
+                </span>
+            </div>
+            <div *dxTemplate="let data of 'tipoMovimiento'">
+                <div class="tm"
+                    [ngClass]="'tm--' + tonoMovimiento(obtenerValorAnidado(data.data, 'tipoMovimiento.nombre'))"
+                    [title]="obtenerValorAnidado(data.data, 'tipoMovimiento.nombre') || 'Sin registro'">
+                    <span class="tm-ico"><i class="fas"
+                            [ngClass]="iconoMovimiento(obtenerValorAnidado(data.data, 'tipoMovimiento.nombre'))"></i></span>
+                    <span class="tm-txt"><small>Movimiento</small><b>{{ obtenerValorAnidado(data.data,
+                            'tipoMovimiento.nombre') || 'Sin registro' }}</b></span>
+                </div>
+            </div>
+            <div *dxTemplate="let data of 'tipoSaldo'">
+                <div class="tm tm--oro" [title]="obtenerValorAnidado(data.data, 'tipoSaldo.nombre') || 'Sin registro'">
+                    <span class="tm-ico"><i class="fas fa-coins"></i></span>
+                    <span class="tm-txt"><small>Saldo</small><b>{{ obtenerValorAnidado(data.data, 'tipoSaldo.nombre') ||
+                            'Sin registro' }}</b></span>
+                </div>
+            </div>
+            <div *dxTemplate="let data of 'contextoOperacion'">
+                <span class="cell-content"
+                    [title]="obtenerValorAnidado(data.data, 'contextoOperacion.nombre') || 'Sin registro'">{{
+                    obtenerValorAnidado(data.data, 'contextoOperacion.nombre') || 'Sin registro' }}</span>
+            </div>
+            <div *dxTemplate="let data of 'origen'">
+                <span class="cell-content" [title]="formatearOrigen(data.data)">{{ formatearOrigen(data.data) }}</span>
+            </div>
+            <div *dxTemplate="let data of 'destino'">
+                <span class="cell-content" [title]="formatearDestino(data.data)">{{ formatearDestino(data.data)
+                    }}</span>
+            </div>
+            <div *dxTemplate="let data of 'monto'">
+                <div class="tm" [ngClass]="(data.data.monto || 0) < 0 ? 'tm--rojo' : 'tm--verde'">
+                    <span class="tm-ico"><i class="fas"
+                            [ngClass]="(data.data.monto || 0) < 0 ? 'fa-arrow-down' : 'fa-arrow-up'"></i></span>
+                    <span class="tm-txt"><small>{{ (data.data.monto || 0) < 0 ? 'Egreso' : 'Ingreso' }}</small><b>{{
+                                    formatearMoneda(data.data.monto || 0) }}</b></span>
+                </div>
+            </div>
+            <div *dxTemplate="let data of 'concepto'">
+                <span class="cell-content" [title]="data.data.concepto || 'Sin registro'">
+                    {{ data.data.concepto || 'Sin registro' }}
+                </span>
+            </div>
+            <div *dxTemplate="let data of 'idTurnoCaja'">
+                <span class="cell-content">{{ data.data.idTurnoCaja || 'Sin registro' }}</span>
+            </div>
+            <div *dxTemplate="let data of 'idMonedero'">
+                <span class="cell-content">{{ data.data.idMonedero || 'Sin registro' }}</span>
+            </div>
+            <div *dxTemplate="let data of 'idTesoreria'">
+                <span class="cell-content">{{ data.data.idTesoreria || 'Sin registro' }}</span>
+            </div>
+            <div *dxTemplate="let data of 'idMaquina'">
+                <span class="cell-content">{{ data.data.idMaquina || 'Sin registro' }}</span>
+            </div>
+            <div *dxTemplate="let data of 'referencia'">
+                <span class="cell-content" [title]="data.data.referencia || 'Sin registro'">
+                    {{ data.data.referencia || 'Sin registro' }}
+                </span>
+            </div>
+            <div *dxTemplate="let data of 'requirioAutorizacion'">
+                <span class="cell-content" [class.text-success]="data.data.requirioAutorizacion"
+                    [class.text-danger]="!data.data.requirioAutorizacion">
+                    {{ formatearBoolean(data.data.requirioAutorizacion) }}
+                </span>
+            </div>
+            <div *dxTemplate="let data of 'usuario'">
+                <span class="cell-content"
+                    [title]="obtenerValorAnidado(data.data, 'usuario.nombre') || 'Sin registro'">{{
+                    obtenerValorAnidado(data.data, 'usuario.nombre') || 'Sin registro' }}</span>
+            </div>
+            <div *dxTemplate="let data of 'direccionIP'">
+                <span class="cell-content" [title]="data.data.direccionIP || 'Sin registro'">
+                    {{ data.data.direccionIP || 'Sin registro' }}
+                </span>
+            </div>
+            <div *dxTemplate="let data of 'fechaAutorizacion'">
+                <span class="cell-content"
+                    [title]="data.data.fechaAutorizacion ? formatearFechaHora(data.data.fechaAutorizacion) : 'Sin registro'">
+                    {{ data.data.fechaAutorizacion ? formatearFechaHora(data.data.fechaAutorizacion) : 'Sin registro' }}
+                </span>
+            </div>
+        </dx-data-grid>
+    </div>
+</div>

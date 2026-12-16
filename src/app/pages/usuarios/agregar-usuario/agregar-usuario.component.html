@@ -1,0 +1,346 @@
+<div class="container-fluid ap-page hm-admin" [@fadeInRight]>
+
+  <!-- ================= Encabezado ================= -->
+  <section class="ap-hero ap-hero--gold mb-4">
+    <span class="ap-corner tl">K<br>♦</span><span class="ap-corner br">K<br>♦</span>
+    <div class="d-flex align-items-center gap-3">
+      <div class="ap-hero-icon"><i class="fas" [ngClass]="idUsuario ? 'fa-pen' : 'fa-plus'"></i></div>
+      <div class="min-w-0">
+        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+          <span><i class="fas fa-shield-alt"></i>Administración</span><i class="fas fa-chevron-right sep"></i>
+          <span>Usuarios</span><i class="fas fa-chevron-right sep"></i><span class="now">{{ idUsuario ? 'Editar' : 'Nuevo' }}</span>
+        </nav>
+        <h1 class="ap-title mb-1">{{ title }}</h1>
+        <p class="ap-sub mb-0">Captura la información requerida para el registro.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="row g-4">
+    <!-- ================= Formulario ================= -->
+    <div class="col-12">
+      <section class="ap-panel h-100">
+        <header class="ap-panel-head">
+          <h2 class="ap-panel-title"><i class="fas fa-user"></i>Información del Usuario</h2>
+          <span class="ap-chip"><i class="fas fa-asterisk"></i>Campos obligatorios</span>
+        </header>
+
+                    <form [formGroup]="usuarioForm">
+                        <div class="cs cs--red">
+                            <span class="cs-suit" aria-hidden="true">♠</span>
+                            <div class="cs-head">
+                                <div class="cs-ico"><i class="fas fa-info-circle"></i></div>
+                                <h5 class="cs-title">Información General</h5>
+                                <div class="cs-line"><span aria-hidden="true">♠</span></div>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-12 col-xl-9">
+                                <div class="row g-3">
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <label class="field">
+                                        <span class="field-label text-white">Nombre</span>
+                                        <div class="input-sleek">
+                                            <i class="fas fa-user"></i>
+                                            <input formControlName="nombre" class="sleek-control" type="text"
+                                                placeholder="Nombre" />
+                                            <span class="sleek-line"></span>
+                                        </div>
+                                    </label>
+                                </div>
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <label class="field">
+                                        <span class="field-label text-white">Apellido Paterno</span>
+                                        <div class="input-sleek">
+                                            <i class="fas fa-user"></i>
+                                            <input formControlName="apellidoPaterno" class="sleek-control" type="text"
+                                                placeholder="Apellido paterno" />
+                                            <span class="sleek-line"></span>
+                                        </div>
+                                    </label>
+                                </div>
+                                <div class="col-12 col-lg-4" [ngClass]="inputContrasena ? 'col-md-6' : 'col-md-12'">
+                                    <label class="field">
+                                        <span class="field-label text-white">Apellido Materno</span>
+                                        <div class="input-sleek">
+                                            <i class="fas fa-user"></i>
+                                            <input formControlName="apellidoMaterno" class="sleek-control" type="text"
+                                                placeholder="Apellido materno" />
+                                            <span class="sleek-line"></span>
+                                        </div>
+                                    </label>
+                                </div>
+                                <div class="col-12 col-md-6 col-lg-4" *ngIf="inputContrasena">
+                                    <label class="field">
+                                        <span class="field-label text-white">Correo Electrónico</span>
+                                        <div class="input-sleek">
+                                            <i class="fas fa-envelope"></i>
+                                            <input formControlName="userName" class="sleek-control" type="email"
+                                                placeholder="correo@dominio.com" />
+                                            <span class="sleek-line"></span>
+                                        </div>
+                                    </label>
+                                </div>
+                                <div class="col-12 col-md-6" [ngClass]="inputContrasena ? 'col-lg-4' : 'col-lg-6'">
+                                    <label class="field">
+                                        <span class="field-label text-white">Teléfono</span>
+                                        <div class="input-sleek">
+                                            <i class="fas fa-phone"></i>
+                                            <input formControlName="telefono" class="sleek-control" type="text"
+                                                placeholder="Teléfono" maxlength="10"
+                                                (keypress)="allowOnlyNumbers($event)" />
+                                            <span class="sleek-line"></span>
+                                        </div>
+                                    </label>
+                                </div>
+                                <div class="col-12 col-md-6" [ngClass]="inputContrasena ? 'col-lg-4' : 'col-lg-6'">
+                                    <label class="field">
+                                        <span class="field-label text-white">Rol</span>
+                                        <dx-select-box
+                                            [dataSource]="listaRoles"
+                                            displayExpr="text"
+                                            valueExpr="id"
+                                            formControlName="idRol"
+                                            placeholder="Selecciona un rol..."
+                                            searchEnabled="true"
+                                            searchMode="contains"
+                                            [showClearButton]="true"
+                                            class="dx-select-box-custom dx-select-box-rol">
+                                        </dx-select-box>
+                                    </label>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="field">
+                                        <span class="field-label text-white">Cliente</span>
+                                        <dx-select-box
+                                            [dataSource]="listaClientes"
+                                            displayExpr="text"
+                                            valueExpr="id"
+                                            formControlName="idCliente"
+                                            placeholder="Selecciona un cliente..."
+                                            searchEnabled="true"
+                                            searchMode="contains"
+                                            [showClearButton]="true"
+                                            class="dx-select-box-custom dx-select-box-cliente">
+                                        </dx-select-box>
+                                    </label>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="field">
+                                        <span class="field-label text-white">Sala</span>
+                                        <dx-select-box
+                                            [dataSource]="listaSalas"
+                                            displayExpr="text"
+                                            valueExpr="id"
+                                            formControlName="idSala"
+                                            placeholder="Selecciona una sala..."
+                                            searchEnabled="true"
+                                            searchMode="contains"
+                                            [showClearButton]="true"
+                                            class="dx-select-box-custom dx-select-box-sala">
+                                        </dx-select-box>
+                                    </label>
+                                </div>
+
+                                <div class="col-12 col-md-6" *ngIf="inputContrasena">
+                                    <label class="field">
+                                        <span class="field-label text-white">Contraseña</span>
+                                        <div class="input-sleek input-sleek--eye-right">
+                                            <i class="fas fa-lock"></i>
+                                            <input formControlName="passwordHash" class="sleek-control"
+                                                [type]="hidePass ? 'password' : 'text'" placeholder="Contraseña"
+                                                autocomplete="new-password" name="new-password" autocapitalize="off"
+                                                spellcheck="false" (focus)="onPwdFocus()" (input)="onPwdInput($event)"
+                                                (blur)="onPwdBlur()" />
+
+                                            <button type="button" class="eyeButton eyeButton--right"
+                                                (mousedown)="$event.preventDefault()" (click)="togglePass()">
+                                                <i class="fas" [ngClass]="hidePass ? 'fa-eye' : 'fa-eye-slash'"></i>
+                                            </button>
+                                            <span class="sleek-line"></span>
+                                        </div>
+                                    </label>
+                                </div>
+                                <div class="col-12 col-md-6" *ngIf="inputContrasena">
+                                    <label class="field">
+                                        <span class="field-label text-white">Confirmar Contraseña</span>
+                                        <div class="input-sleek input-sleek--eye-right">
+                                            <i class="fas fa-lock"></i>
+                                            <input formControlName="confirmPassword" class="sleek-control"
+                                                [type]="hideConfirm ? 'password' : 'text'"
+                                                placeholder="Confirma tu contraseña" autocomplete="new-password"
+                                                autocapitalize="off" spellcheck="false" (input)="onConfirmInput($event)"
+                                                (blur)="onConfirmBlur()" />
+
+                                            <button type="button" class="eyeButton eyeButton--right"
+                                                (mousedown)="$event.preventDefault()" (click)="toggleConfirm()">
+                                                <i class="fas" [ngClass]="hideConfirm ? 'fa-eye' : 'fa-eye-slash'"></i>
+                                            </button>
+                                            <span class="sleek-line"></span>
+                                        </div>
+                                    </label>
+                                </div>
+                                <div class="col-12" *ngIf="inputContrasena && (showPwdHints || confirmHintVisible)">
+                                    <div class="pw" [class.pw--ok]="pwdAllOk" [attr.data-nivel]="pwdNivel">
+                                        <div class="pw-head" *ngIf="showPwdHints">
+                                            <span class="pw-escudo"><i class="fas" [ngClass]="pwdAllOk ? 'fa-shield-alt' : 'fa-lock'"></i></span>
+                                            <div class="pw-estado">
+                                                <span class="pw-titulo" [class.pw-swap]="pwdHintSwap">{{ pwdHintText }}</span>
+                                                <span class="pw-sub">{{ pwdNivel }} de {{ pwdReglas.length }} reglas cumplidas</span>
+                                            </div>
+                                            <div class="pw-medidor" aria-hidden="true">
+                                                <span class="pw-seg" *ngFor="let regla of pwdReglas; trackBy: trackRegla; let i = index" [class.is-on]="i < pwdNivel"></span>
+                                            </div>
+                                        </div>
+                                        <ul class="pw-reglas" *ngIf="showPwdHints">
+                                            <li class="pw-regla" *ngFor="let regla of pwdReglas; trackBy: trackRegla; let i = index" [class.is-ok]="regla.ok" [style.animation-delay.ms]="i * 70">
+                                                <span class="pw-regla__ico"><i class="fas" [ngClass]="regla.icono"></i></span>
+                                                <span class="pw-regla__txt">{{ regla.texto }}</span>
+                                                <span class="pw-regla__check"><i class="fas fa-check"></i></span>
+                                            </li>
+                                        </ul>
+                                        <div class="pw-igual" *ngIf="confirmHintVisible" [class.is-ok]="confirmMatch" [class.pw-swap]="confirmHintSwap">
+                                            <i class="fas" [ngClass]="confirmMatch ? 'fa-check-circle' : 'fa-times-circle'"></i>
+                                            <span>{{ confirmHintText }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                </div>
+                                </div>
+                                <div class="col-12 col-xl-3 us-img">
+                                    <div class="dc dc--gold" [class.is-loaded]="logoPreviewUrl || logoFileName" data-campo-destino="logotipo" [class.is-drag]="logoDragging"
+                                        (click)="openLogoFilePicker()" (dragover)="onLogoDragOver($event)"
+                                        (dragleave)="onLogoDragLeave($event)" (drop)="onLogoDrop($event)">
+                                        <header class="dc-head">
+                                            <span class="dc-ico"><i class="fas fa-user-circle"></i></span>
+                                            <span class="dc-title">Imagen Perfil</span>
+                                            <span class="dc-peso">3 MB</span>
+                                        </header>
+                                        <div class="dc-stage dc-stage--vacio" *ngIf="!(logoPreviewUrl || logoFileName); else conImagen">
+                                            <span class="dc-orb"><i class="fas fa-cloud-upload-alt"></i></span>
+                                            <span class="dc-main">Subir imagen</span>
+                                            <span class="dc-sub">Arrastra o haz clic · JPG/PNG/WEBP</span>
+                                            <span class="dc-cta">Seleccionar<i class="fas fa-arrow-right"></i></span>
+                                        </div>
+                                        <ng-template #conImagen>
+                                            <button type="button" class="dc-stage dc-stage--lleno" (click)="verImagen($event)" aria-label="Ver Imagen de Perfil">
+                                                <img *ngIf="imagenFuente; else sinMiniatura" class="dc-img" [src]="imagenFuente" alt="Imagen perfil" />
+                                                <ng-template #sinMiniatura><span class="dc-placeholder"><i class="fas fa-file"></i></span></ng-template>
+                                                <span class="dc-tipo">{{ imagenFuente ? 'imagen' : 'archivo' }}</span>
+                                                <span class="dc-veil"><span class="dc-ver"><i class="fas fa-eye"></i>Ver</span></span>
+                                            </button>
+                                            <div class="dc-foot" (click)="$event.stopPropagation()">
+                                                <span class="dc-nombre" [title]="imagenNombre"><i class="fas fa-check-circle"></i><span>{{ imagenNombre }}</span></span>
+                                                <div class="dc-acciones">
+                                                    <button type="button" class="dc-btn" (click)="openLogoFilePicker()"><i class="fas fa-sync-alt"></i>Reemplazar</button>
+                                                    <button type="button" class="dc-btn dc-btn--quitar" (click)="clearLogoImage($event)"><i class="fas fa-trash"></i>Eliminar</button>
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                        <input type="file" #logoFileInput accept=".jpg,.jpeg,.png,.webp" hidden
+                                            (change)="onLogoFileSelected($event)" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cs cs--pink">
+                            <span class="cs-suit" aria-hidden="true">♥</span>
+                            <div class="cs-head">
+                                <div class="cs-ico"><i class="fas fa-user-shield"></i></div>
+                                <h5 class="cs-title">Permisos</h5>
+                                <div class="cs-line"><span aria-hidden="true">♥</span></div>
+                            </div>
+                            <div class="perm-resumen">
+                                <p class="perm-resumen__txt">Asigna permisos por módulo para este usuario.</p>
+                                <div class="perm-resumen__meta">
+                                    <span class="perm-resumen__num"><b>{{ totalAsignados }}</b> de {{ totalPermisos }} asignados</span>
+                                    <span class="perm-barra perm-barra--total"><span [style.width.%]="porcentaje(totalAsignados, totalPermisos)"></span></span>
+                                </div>
+                            </div>
+                            <div class="perm-view">
+                                <article class="perm-module" *ngFor="let modulo of listaModulos; trackBy: trackModulo"
+                                    [class.is-activo]="asignadosModulo(modulo) > 0" [class.is-completo]="isModuloCompleto(modulo)">
+                                    <div class="perm-module__head">
+                                        <div class="perm-badge">{{ (modulo?.nombre || 'M') | slice: 0:1 }}</div>
+                                        <div class="perm-meta">
+                                            <div class="perm-title" [title]="modulo?.nombre">{{ modulo?.nombre }}</div>
+                                            <div class="perm-sub" *ngIf="modulo?.descripcion" [title]="modulo.descripcion">{{ modulo.descripcion }}</div>
+                                        </div>
+                                        <span class="perm-cuenta">{{ asignadosModulo(modulo) }}/{{ modulo?.permisos?.length || 0 }}</span>
+                                        <label class="perm-mod-toggle" [class.perm-mod-toggle--on]="isModuloCompleto(modulo)"
+                                            title="Activar o desactivar todos los permisos de este módulo">
+                                            <input type="checkbox" class="perm-mod-toggle__input" [checked]="isModuloCompleto(modulo)"
+                                                (change)="onToggleModulo(modulo, $any($event.target).checked)" />
+                                            <span class="perm-mod-toggle__visual" aria-hidden="true"><span class="perm-mod-toggle__knob"></span></span>
+                                        </label>
+                                    </div>
+                                    <!-- dawdass -->
+                                    <div class="perm-tiles" *ngIf="modulo?.permisos?.length; else noPerms2">
+                                        <button type="button" class="perm-tile" *ngFor="let permiso of modulo.permisos; trackBy: trackPermiso"
+                                            [class.is-on]="isPermisoAsignado(permiso?.idPermiso ?? permiso?.id)"
+                                            [attr.aria-pressed]="isPermisoAsignado(permiso?.idPermiso ?? permiso?.id)"
+                                            (click)="onToggle(permiso, !isPermisoAsignado(permiso?.idPermiso ?? permiso?.id))">
+                                            <span class="perm-tile__ico"><i class="fas" [ngClass]="iconoPermiso(permiso?.nombre)"></i></span>
+                                            <span class="perm-tile__txt">{{ permiso?.descripcion || permiso?.nombre }}</span>
+                                            <span class="perm-tile__check"><i class="fas fa-check"></i></span>
+                                        </button>
+                                    </div>
+                                    <ng-template #noPerms2><div class="perm-empty">Este módulo no tiene permisos</div></ng-template>
+                                </article>
+                            </div>
+                        </div>
+                        </form>
+
+        <footer class="ap-form-foot">
+          <button (click)="regresar()" type="button" class="ap-btn ap-btn--ghost">
+            <span class="ap-btn-icon"><i class="fas fa-arrow-left"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Cancelar</span><span class="ap-btn-desc">Volver al listado</span></span>
+          </button>
+          <button (click)="submit()" type="button" class="ap-btn ap-btn--primary">
+            <span class="ap-btn-icon"><i class="fas" [ngClass]="loading ? 'fa-spinner fa-spin' : 'fa-check'"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">{{ submitButton }}</span><span class="ap-btn-desc">{{ idUsuario ? 'Aplicar los cambios' : 'Registrar el usuario' }}</span></span>
+          </button>
+        </footer>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Modal de vista previa ================= -->
+<div class="dm-fondo" *ngIf="imagenModal" (click)="cerrarImagen()">
+  <div class="dm" role="dialog" aria-modal="true" aria-label="Imagen Perfil" (click)="$event.stopPropagation()">
+    <header class="dm-head">
+      <span class="dm-ico"><i class="fas fa-image"></i></span>
+      <div class="dm-textos">
+        <h3 class="dm-titulo">Imagen Perfil</h3>
+        <span class="dm-nombre">{{ imagenNombre }}</span>
+      </div>
+      <button type="button" class="dm-cerrar" (click)="cerrarImagen()" aria-label="Cerrar"><i class="fas fa-times"></i></button>
+    </header>
+    <div class="dm-cuerpo">
+      <img *ngIf="imagenFuente" class="dm-img" [src]="imagenFuente" alt="Imagen perfil" />
+      <div *ngIf="!imagenFuente" class="dm-vacio">
+        <i class="fas fa-file"></i>
+        <span>Este archivo no se puede previsualizar aquí.</span>
+      </div>
+    </div>
+    <footer class="dm-pie">
+      <a *ngIf="imagenFuente" class="dm-abrir" [href]="imagenFuente" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i>Abrir en otra pestaña</a>
+      <button type="button" class="dm-listo" (click)="cerrarImagen()">Cerrar</button>
+    </footer>
+  </div>
+</div>
+
+<app-form-preview
+  [open]="previewOpen"
+  entity="Usuario"
+  icon="fas fa-user"
+  [editing]="!!idUsuario"
+  [name]="previewNombre"
+  [subtitle]="usuarioForm.value.userName"
+  [image]="imagenFuente"
+  [badges]="previewBadges"
+  [sections]="previewSections"
+  (confirmar)="confirmarVistaPrevia()"
+  (regresar)="cerrarVistaPrevia()">
+</app-form-preview>

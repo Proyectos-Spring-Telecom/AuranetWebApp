@@ -1,0 +1,162 @@
+<div class="container-fluid ap-page hm-admin" [@fadeInRight]>
+
+  <!-- ================= Encabezado ================= -->
+  <section class="ap-hero ap-hero--gold mb-4">
+    <span class="ap-corner tl">A<br>♠</span><span class="ap-corner br">A<br>♠</span>
+    <div class="d-flex align-items-center gap-3">
+      <div class="ap-hero-icon"><i class="fas" [ngClass]="idMonedero ? 'fa-pen' : 'fa-plus'"></i></div>
+      <div class="min-w-0">
+        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+          <span><i class="fas fa-sitemap"></i>Estructura</span><i class="fas fa-chevron-right sep"></i>
+          <span>Monederos</span><i class="fas fa-chevron-right sep"></i><span class="now">{{ idMonedero ? 'Editar' : 'Nuevo' }}</span>
+        </nav>
+        <h1 class="ap-title mb-1">{{ title }}</h1>
+        <p class="ap-sub mb-0">Captura la información requerida para el registro.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="row g-4">
+    <div class="col-12">
+      <section class="ap-panel h-100">
+        <header class="ap-panel-head">
+          <h2 class="ap-panel-title"><i class="fas fa-wallet"></i>Información Del Monedero</h2>
+          <span class="ap-chip"><i class="fas fa-asterisk"></i>Campos obligatorios</span>
+        </header>
+        <div>
+<form [formGroup]="monederoForm">
+            <div class="col-12">
+              <div class="cs cs--red">
+                <span class="cs-suit" aria-hidden="true">♠</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-id-card"></i></div>
+                  <h5 class="cs-title">Afiliado Y Monedero</h5>
+                  <div class="cs-line"><span aria-hidden="true">♠</span></div>
+                </div>
+              <div class="row g-3">
+<div class="col-12 col-md-6 col-lg-4">
+                  <label class="field">
+                    <span class="field-label text-white">Afiliado</span>
+                    <dx-select-box [dataSource]="listaAfiliados" displayExpr="text" valueExpr="id"
+                      formControlName="idAfiliado" placeholder="Selecciona un afiliado..." searchEnabled="true"
+                      searchMode="contains" [showClearButton]="true"
+                      (onValueChanged)="onAfiliadoChange($event)"
+                      class="dx-select-box-custom dx-select-box-afiliado">
+                    </dx-select-box>
+                  </label>
+                </div>
+<div class="col-12 col-md-6 col-lg-4">
+                  <label class="field">
+                    <span class="field-label text-white">Número De Monedero</span>
+                    <div class="input-sleek">
+                      <i class="fas fa-hashtag"></i>
+                      <input formControlName="numeroMonedero" class="sleek-control" type="text"
+                        placeholder="MON-2024-001234" />
+                      <span class="sleek-line"></span>
+                    </div>
+                  </label>
+                </div>
+<div class="col-12 col-md-6 col-lg-4">
+                  <label class="field">
+                    <span class="field-label text-white">Código RFID</span>
+                    <div class="input-sleek">
+                      <i class="fas fa-qrcode"></i>
+                      <input formControlName="codigoRFID" class="sleek-control" type="text"
+                        placeholder="RFID-ABC123456789" />
+                      <span class="sleek-line"></span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              </div>
+<div class="cs cs--blue">
+                <span class="cs-suit" aria-hidden="true">♦</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-sliders-h"></i></div>
+                  <h5 class="cs-title">Configuración</h5>
+                  <div class="cs-line"><span aria-hidden="true">♦</span></div>
+                </div>
+              <div class="row g-3">
+<div class="col-12 col-md-6 col-lg-4">
+                  <label class="field">
+                    <span class="field-label text-white">Monedero Principal</span>
+                    <dx-select-box [dataSource]="listaEsPrincipal" displayExpr="text" valueExpr="id"
+                      formControlName="esPrincipal" placeholder="Selecciona..." searchEnabled="false"
+                      [showClearButton]="true" class="dx-select-box-custom dx-select-box-es-principal">
+                    </dx-select-box>
+                    <small *ngIf="afiliadoTienePrincipal" class="text-warning d-block mt-1">
+                      <i class="fas fa-info-circle me-1"></i>
+                      Este afiliado ya tiene un monedero principal.
+                    </small>
+                  </label>
+                </div>
+<div class="col-12 col-md-6 col-lg-4">
+                  <label class="field">
+                    <span class="field-label text-white">Alias</span>
+                    <div class="input-sleek">
+                      <i class="fas fa-tag"></i>
+                      <input formControlName="alias" class="sleek-control" type="text"
+                        placeholder="Monedero Principal" />
+                      <span class="sleek-line"></span>
+                    </div>
+                  </label>
+                </div>
+<div class="col-12 col-md-6 col-lg-4">
+                  <label class="field">
+                    <span class="field-label text-white">{{ idMonedero ? 'PIN Nuevo (Opcional)' : 'PIN Del Monedero' }}</span>
+                    <span class="pin-fila">
+                      <span class="pin-otp" [class.pin-otp--ver]="pinVisible">
+                        <input formControlName="pin" class="pin-otp-input" [type]="pinVisible ? 'text' : 'password'" inputmode="numeric" maxlength="6"
+                          autocomplete="new-password" aria-label="PIN de 4 a 6 dígitos"
+                          (focus)="pinFoco = true" (blur)="pinFoco = false" />
+                        <span class="pin-otp-caja" *ngFor="let i of [0,1,2,3,4,5]"
+                          [class.pin-otp-caja--llena]="(monederoForm.get('pin')?.value || '').length > i"
+                          [class.pin-otp-caja--opcional]="i >= 4"
+                          [class.pin-otp-caja--activa]="pinFoco && (monederoForm.get('pin')?.value || '').length === i">{{ pinVisible ? ((monederoForm.get('pin')?.value || '')[i] || '') : '' }}</span>
+                      </span>
+                      <button type="button" class="pin-ojo" [class.pin-ojo--on]="pinVisible"
+                        (click)="$event.preventDefault(); pinVisible = !pinVisible"
+                        [attr.aria-label]="pinVisible ? 'Ocultar PIN' : 'Ver PIN'"
+                        [ngbTooltip]="pinVisible ? 'Ocultar PIN' : 'Ver PIN'" placement="top">
+                        <i class="fas" [ngClass]="pinVisible ? 'fa-eye-slash' : 'fa-eye'"></i>
+                      </button>
+                    </span>
+                    <small class="pin-otp-ayuda">4 a 6 dígitos</small>
+                  </label>
+                </div>
+              </div>
+              </div>
+
+              
+            </div>
+          </form>
+        </div>
+
+        <footer class="ap-form-foot">
+          <button (click)="cancelar()" type="button" class="ap-btn ap-btn--ghost" [disabled]="loading">
+            <span class="ap-btn-icon"><i class="fas fa-arrow-left"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Cancelar</span><span class="ap-btn-desc">Volver al listado</span></span>
+          </button>
+          <button (click)="submit()" type="button" class="ap-btn ap-btn--primary" [disabled]="loading">
+            <span class="ap-btn-icon"><i class="fas" [ngClass]="loading ? 'fa-spinner fa-spin' : 'fa-check'"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">{{ submitButton }}</span><span class="ap-btn-desc">{{ idMonedero ? 'Aplicar los cambios' : 'Registrar el monedero' }}</span></span>
+          </button>
+        </footer>
+      </section>
+    </div>
+  </div>
+</div>
+
+<app-form-preview
+  [open]="previewOpen"
+  entity="Monedero"
+  icon="fas fa-wallet"
+  [editing]="!!idMonedero"
+  [name]="monederoForm.value.numeroMonedero"
+  [subtitle]="previewAfiliado"
+  [badges]="previewBadges"
+  [sections]="previewSections"
+  (confirmar)="confirmarVistaPrevia()"
+  (regresar)="cerrarVistaPrevia()">
+</app-form-preview>
+

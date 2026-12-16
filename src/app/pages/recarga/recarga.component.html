@@ -1,0 +1,357 @@
+<div class="vip ap-page" [@fadeInRight]>
+  <!-- Aurora animada de fondo -->
+  <div class="vip-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="vip-chispas" aria-hidden="true"><i *ngFor="let n of [1,2,3,4,5,6,7,8,9,10,11,12]"></i></div>
+
+  <!-- ===== Encabezado (el mismo de las demás pantallas) ===== -->
+  <section class="ap-hero mb-4">
+    <span class="ap-corner tl">A<br>♦</span><span class="ap-corner br">A<br>♦</span>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <div class="ap-hero-icon"><i class="fas fa-wallet"></i></div>
+      <div class="min-w-0 flex-grow-1">
+        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+          <span><i class="fas fa-cash-register"></i>Operación</span><i class="fas fa-chevron-right sep"></i><span class="now">POS</span>
+        </nav>
+        <h1 class="ap-title mb-1">Carga De Monedero</h1>
+        <p class="ap-sub mb-0">Pasa efectivo de tu caja al monedero de un jugador</p>
+      </div>
+      <div class="vip-top-r">
+        <span class="vip-pill vip-pill--ok"><i></i>En Línea</span>
+        <span class="vip-pill"><i class="far fa-clock"></i><span id="vtClock">00:00:00</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Marco con borde animado ===== -->
+  <form [formGroup]="recargaForm" class="vip-marco">
+    <div class="vip-interior">
+
+      <!-- ===== Lado jugador ===== -->
+      <section class="vip-lado">
+        <h2 class="vip-h"><span>01</span>Jugador</h2>
+
+        <!-- Tarjeta holográfica -->
+        <div class="vip-card" [class.is-on]="monederoSeleccionado">
+          <div class="vip-card-holo" aria-hidden="true"></div>
+          <div class="vip-card-top">
+            <span class="vip-card-chip" aria-hidden="true"></span>
+            <span class="vip-card-marca">AuraNet <b>VIP</b></span>
+          </div>
+          <span class="vip-card-num">{{ monederoSeleccionado?.numeroMonedero || '•••• •••• ••••' }}</span>
+          <div class="vip-card-pie">
+            <div><small>Jugador</small><span>{{ monederoSeleccionado?.nombreCompletoAfiliado || 'Elige un monedero' }}</span></div>
+            <div class="text-end"><small>Alias</small><span>{{ monederoSeleccionado?.alias || '—' }}</span></div>
+          </div>
+        </div>
+
+        <div class="vip-campo">
+          <label>Monedero</label>
+          <div class="vip-fila">
+            <dx-select-box [dataSource]="listaMonederos" displayExpr="text" valueExpr="id" formControlName="idMonedero"
+              placeholder="Busca número o alias..." searchEnabled="true" searchMode="contains" [showClearButton]="true"
+              (onValueChanged)="onMonederoChanged($event)" class="vip-dx">
+            </dx-select-box>
+            <button type="button" class="vip-qr" (click)="leerQrTelefono()" title="Leer el QR del teléfono"><i class="fas fa-qrcode"></i><span>QR</span></button>
+          </div>
+        </div>
+
+        <div class="vip-campo">
+          <label>Caja De Origen</label>
+          <dx-select-box [dataSource]="listaCajas" displayExpr="text" valueExpr="id" formControlName="idCaja"
+            placeholder="Selecciona una caja..." searchEnabled="true" searchMode="contains" [showClearButton]="true"
+            (onValueChanged)="onCajaChanged($event)" class="vip-dx">
+          </dx-select-box>
+          <p class="vip-aviso" *ngIf="listaCajas.length === 0"><i class="fas fa-exclamation-triangle"></i>Sin cajas disponibles. Abre un turno primero.</p>
+          <div class="vip-tags" *ngIf="cajaSeleccionada" [@slideDownFade]>
+            <span><i class="fas fa-building"></i>{{ cajaSeleccionada.nombreSala || '—' }}</span>
+            <span><i class="fas fa-map-marker-alt"></i>{{ cajaSeleccionada.nombreZona || '—' }}</span>
+            <span><i class="fas fa-barcode"></i>{{ cajaSeleccionada.codigo || '—' }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Lado monto ===== -->
+      <section class="vip-lado vip-lado--monto" #resumenElement>
+        <h2 class="vip-h"><span>02</span>Monto</h2>
+
+        <label class="vip-monto" [class.is-on]="montoFocused" [class.is-lleno]="recargaForm.get('monto')?.value">
+          <span class="vip-monto-brillo" aria-hidden="true"></span>
+          <small>Total A Cargar · MXN</small>
+          <input [value]="montoDisplay" type="text" inputmode="decimal" placeholder="$0.00"
+            (focus)="montoFocused = true" (input)="onMontoInput($event)" (blur)="onMontoBlur($event)" aria-label="Monto a cargar" />
+        </label>
+
+        <div class="vip-fichas" role="group" aria-label="Montos rápidos">
+          <button type="button" *ngFor="let f of fichasVip" class="vip-ficha" [style.--f]="f.c" (click)="setMontoRapido(f.v)"
+            [class.is-on]="+recargaForm.get('monto')?.value === f.v"><span>{{ f.t }}</span></button>
+        </div>
+
+        <dl class="vip-res">
+          <div><dt><i class="fas fa-cash-register"></i>Caja</dt><dd>{{ cajaSeleccionada ? (cajaSeleccionada.codigo + ' · ' + (cajaSeleccionada.nombre || '')) : '—' }}</dd></div>
+          <div><dt><i class="fas fa-wallet"></i>Monedero</dt><dd>{{ monederoSeleccionado?.numeroMonedero || '—' }}</dd></div>
+          <div><dt><i class="fas fa-user"></i>Afiliado</dt><dd>{{ monederoSeleccionado?.nombreCompletoAfiliado || '—' }}</dd></div>
+        </dl>
+
+        <div class="vip-acciones">
+          <button type="button" class="vip-limpiar" (click)="limpiarFormulario()" [disabled]="procesando" title="Limpiar"><i class="fas fa-redo-alt"></i></button>
+          <button type="button" class="vip-go" (click)="procesarRecarga()" [disabled]="recargaForm.invalid || procesando">
+            <span class="vip-go-brillo" aria-hidden="true"></span>
+            <i class="fas" [ngClass]="procesando ? 'fa-spinner fa-spin' : 'fa-bolt'"></i>
+            <span>{{ procesando ? 'Procesando…' : 'Confirmar Carga' }}</span>
+          </button>
+        </div>
+        <p class="vip-nota"><i class="fas fa-shield-alt"></i>Elige el monedero o lee su QR, la caja, el monto y confirma.</p>
+      </section>
+    </div>
+  </form>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     MODALES
+     ═══════════════════════════════════════════════════════ -->
+
+<!-- ABRIR TURNO -->
+<ng-template #modalAbrirTurno let-modal>
+  <div class="vt-modal">
+    <div class="vt-modal-header vt-modal-header--open">
+      <div class="vt-modal-icon"><i class="fas fa-door-open"></i></div>
+      <div class="vt-modal-titles">
+        <h5 class="vt-modal-title">ABRIR TURNO DE CAJA</h5>
+        <p class="vt-modal-sub">Inicia un nuevo turno y registra el fondo inicial</p>
+      </div>
+      <button type="button" class="vt-modal-close" (click)="cerrarModal()" aria-label="Cerrar">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="vt-modal-body">
+      <form [formGroup]="abrirTurnoForm">
+        <div class="vt-mrow">
+          <label class="vt-mfield">
+            <span class="vt-mfield-label">CAJA *</span>
+            <div class="vt-mfield-wrap">
+              <i class="fas fa-cash-register vt-mfield-ico"></i>
+              <dx-select-box [dataSource]="listaCajasAbrir" displayExpr="text" valueExpr="id" formControlName="idCaja"
+                placeholder="Selecciona una caja..." searchEnabled="true" [showClearButton]="true"
+                class="dx-vt-modal dx-vt--caja dx-ico dx-ico--caja"></dx-select-box>
+            </div>
+          </label>
+          <label class="vt-mfield">
+            <span class="vt-mfield-label">BÓVEDA *</span>
+            <div class="vt-mfield-wrap">
+              <i class="fas fa-landmark vt-mfield-ico"></i>
+              <dx-select-box [dataSource]="listaTesoreria" displayExpr="text" valueExpr="id"
+                formControlName="idTesoreria" placeholder="Selecciona bóveda..." searchEnabled="true"
+                [showClearButton]="true" class="dx-vt-modal dx-vt--boveda dx-ico dx-ico--boveda"></dx-select-box>
+            </div>
+          </label>
+          <label class="vt-mfield">
+            <span class="vt-mfield-label">ESTATUS TURNO *</span>
+            <div class="vt-mfield-wrap">
+              <i class="fas fa-toggle-on vt-mfield-ico"></i>
+              <dx-select-box [dataSource]="listaEstatusTurno" displayExpr="text" valueExpr="id"
+                formControlName="idEstatusTurno" placeholder="Selecciona estatus..." searchEnabled="true"
+                [showClearButton]="true" class="dx-vt-modal dx-ico dx-ico--estatus"></dx-select-box>
+            </div>
+          </label>
+          <label class="vt-mfield">
+            <span class="vt-mfield-label">FONDO INICIAL *</span>
+            <div class="vt-mfield-amount">
+              <i class="fas fa-dollar-sign"></i>
+              <input formControlName="fondoInicial" type="text" appMonto placeholder="$0.00" />
+            </div>
+          </label>
+        </div>
+      </form>
+    </div>
+    <div class="vt-modal-footer">
+      <button type="button" class="vt-btn vt-btn--ghost" (click)="cerrarModal()">
+        <i class="fas fa-times"></i><span>CANCELAR</span>
+      </button>
+      <button type="button" class="vt-btn vt-btn--fire" (click)="guardarAbrirTurno()"
+        [disabled]="abrirTurnoForm.invalid">
+        <span class="vt-btn-fire-bg" aria-hidden="true"></span>
+        <i class="fas fa-door-open"></i><span>ABRIR TURNO</span>
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+<!-- CERRAR TURNO -->
+<ng-template #modalCerrarTurno let-modal>
+  <div class="vt-modal">
+    <div class="vt-modal-header vt-modal-header--close">
+      <div class="vt-modal-icon vt-modal-icon--warn"><i class="fas fa-door-closed"></i></div>
+      <div class="vt-modal-titles">
+        <h5 class="vt-modal-title">{{ modoCierre === 'forzado' ? 'Cierre Forzado de Turno' : 'Cerrar Mi Turno' }}</h5>
+        <p class="vt-modal-sub">{{ modoCierre === 'forzado' ? 'Cierra el turno de otro cajero; el motivo queda en la bitácora' : 'Finaliza tu turno y realiza el arqueo' }}</p>
+      </div>
+      <button type="button" class="vt-modal-close" (click)="cerrarModal()" aria-label="Cerrar"><i
+          class="fas fa-times"></i></button>
+    </div>
+    <div class="vt-modal-body">
+      <div class="vt-modal-alert vt-modal-alert--warn">
+        <i class="fas fa-balance-scale"></i>
+        <span>Cualquier diferencia distinta de cero deja el turno <strong>Descuadrado</strong>. Revisa el conteo antes de confirmar.</span>
+      </div>
+      <form [formGroup]="cerrarTurnoForm">
+        <div class="vt-mrow">
+          <!-- Gerente: elige el turno ajeno -->
+          <label class="vt-mfield vt-mfield--full" *ngIf="modoCierre === 'forzado'">
+            <span class="vt-mfield-label">Turno *</span>
+            <div class="vt-mfield-wrap">
+              <i class="fas fa-list-alt vt-mfield-ico"></i>
+              <dx-select-box [dataSource]="listaTurnosActivos" displayExpr="text" valueExpr="id"
+                formControlName="idTurno" placeholder="Selecciona un turno..." searchEnabled="true"
+                [showClearButton]="true" class="dx-vt-modal dx-vt--caja dx-ico dx-ico--turno"></dx-select-box>
+            </div>
+          </label>
+          <!-- Cajero: solo su turno -->
+          <div class="vt-mfield vt-mfield--full" *ngIf="modoCierre === 'propio'">
+            <span class="vt-mfield-label">Mi Turno</span>
+            <div class="vt-mfield-amount">
+              <i class="fas fa-cash-register"></i>
+              <input type="text" [value]="miTurno ? ('Turno #' + miTurno.id + ' · ' + (miTurno.codigoCaja || miTurno.caja || 'Caja')) : 'Sin turno activo'" readonly />
+            </div>
+          </div>
+          <label class="vt-mfield">
+            <span class="vt-mfield-label">Fondo Contado *</span>
+            <div class="vt-mfield-amount">
+              <i class="fas fa-dollar-sign"></i>
+              <input formControlName="fondoContado" type="text" appMonto placeholder="$0.00" />
+            </div>
+          </label>
+          <div class="vt-mfield" *ngIf="saldoEsperadoCierre !== null">
+            <span class="vt-mfield-label">Diferencia</span>
+            <div class="vt-mfield-amount" [style.color]="diferenciaCierre === 0 ? '#34d399' : '#f46a6a'">
+              <i class="fas" [class.fa-check-circle]="diferenciaCierre === 0" [class.fa-exclamation-triangle]="diferenciaCierre !== 0"></i>
+              <input type="text" readonly [value]="formatearMoneda(diferenciaCierre) + (diferenciaCierre === 0 ? ' · Cuadra' : ' · Descuadrado')" />
+            </div>
+          </div>
+          <label class="vt-mfield vt-mfield--full" *ngIf="modoCierre === 'forzado'">
+            <span class="vt-mfield-label">Motivo * (5 a 500 caracteres)</span>
+            <div class="vt-mfield-amount">
+              <i class="fas fa-comment-dots"></i>
+              <input formControlName="motivo" type="text" maxlength="500" placeholder="Ej: El cajero se retiró sin cerrar" />
+            </div>
+          </label>
+          <label class="vt-mfield">
+            <span class="vt-mfield-label">OBSERVACIONES</span>
+            <div class="vt-mfield-amount">
+              <i class="fas fa-comment-alt"></i>
+              <input formControlName="observaciones" type="text" placeholder="Opcional" />
+            </div>
+          </label>
+        </div>
+      </form>
+    </div>
+    <div class="vt-modal-footer">
+      <button type="button" class="vt-btn vt-btn--ghost" (click)="cerrarModal()">
+        <i class="fas fa-times"></i><span>CANCELAR</span>
+      </button>
+      <button type="button" class="vt-btn vt-btn--warn" (click)="guardarCerrarTurno()"
+        [disabled]="cerrarTurnoForm.invalid">
+        <i class="fas fa-door-closed"></i><span>{{ modoCierre === 'forzado' ? 'Forzar Cierre' : 'Cerrar Turno' }}</span>
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+<!-- DESCARGAR MONEDERO -->
+<ng-template #modalDescargarMonedero let-modal>
+  <div class="vt-modal">
+    <div class="vt-modal-header vt-modal-header--download">
+      <div class="vt-modal-icon vt-modal-icon--warn"><i class="fas fa-arrow-down"></i></div>
+      <div class="vt-modal-titles">
+        <h5 class="vt-modal-title">DESCARGAR EFECTIVO</h5>
+        <p class="vt-modal-sub">Transfiere efectivo de monedero a caja</p>
+      </div>
+      <button type="button" class="vt-modal-close" (click)="cerrarModal()" aria-label="Cerrar"><i
+          class="fas fa-times"></i></button>
+    </div>
+    <div class="vt-modal-body">
+      <div class="vt-modal-alert vt-modal-alert--warn">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>La caja sale de tu turno activo. Solo se descarga el saldo en efectivo.</span>
+      </div>
+      <form [formGroup]="descargarMonederoForm">
+        <div class="vt-mrow">
+          <label class="vt-mfield vt-mfield--full">
+            <span class="vt-mfield-label">MONEDERO *</span>
+            <div class="vt-mfield-wrap">
+              <i class="fas fa-wallet vt-mfield-ico"></i>
+              <dx-select-box [dataSource]="listaMonederosDescargar" displayExpr="text" valueExpr="id"
+                formControlName="idMonedero" placeholder="Selecciona un monedero..." searchEnabled="true"
+                [showClearButton]="true" class="dx-vt-modal dx-vt--monedero dx-ico dx-ico--monedero"></dx-select-box>
+            </div>
+          </label>
+          <label class="vt-mfield">
+            <span class="vt-mfield-label">MONTO *</span>
+            <div class="vt-mfield-amount">
+              <i class="fas fa-dollar-sign"></i>
+              <input formControlName="monto" type="text" appMonto placeholder="$0.00" />
+            </div>
+          </label>
+          <label class="vt-mfield" *ngIf="exigePin">
+            <span class="vt-mfield-label">PIN del Monedero *</span>
+            <div class="vt-mfield-amount">
+              <i class="fas fa-key"></i>
+              <input formControlName="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="4 a 6 dígitos" />
+            </div>
+          </label>
+        </div>
+      </form>
+    </div>
+    <div class="vt-modal-footer">
+      <button type="button" class="vt-btn vt-btn--ghost" (click)="cerrarModal()">
+        <i class="fas fa-times"></i><span>CANCELAR</span>
+      </button>
+      <button type="button" class="vt-btn vt-btn--warn" (click)="guardarDescargarMonedero()"
+        [disabled]="descargarMonederoForm.invalid">
+        <i class="fas fa-arrow-down"></i><span>DESCARGAR</span>
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+<!-- CONSULTAR SALDO -->
+<ng-template #modalConsultarSaldo let-modal>
+  <div class="vt-modal">
+    <div class="vt-modal-header vt-modal-header--query">
+      <div class="vt-modal-icon"><i class="fas fa-search-dollar"></i></div>
+      <div class="vt-modal-titles">
+        <h5 class="vt-modal-title">CONSULTAR SALDO</h5>
+        <p class="vt-modal-sub">Saldo por número RFID o identificador</p>
+      </div>
+      <button type="button" class="vt-modal-close" (click)="cerrarModal()" aria-label="Cerrar"><i
+          class="fas fa-times"></i></button>
+    </div>
+    <div class="vt-modal-body">
+      <form [formGroup]="consultarSaldoForm">
+        <label class="vt-mfield vt-mfield--full">
+          <span class="vt-mfield-label">NÚMERO DE MONEDERO *</span>
+          <div class="vt-mfield-amount">
+            <i class="fas fa-barcode"></i>
+            <input formControlName="numero" type="text" placeholder="Número RFID o identificador" />
+          </div>
+        </label>
+        <button type="button" class="vt-btn vt-btn--fire vt-btn--sm" style="margin-top: 1rem;"
+          (click)="buscarSaldoMonedero()" [disabled]="consultarSaldoForm.invalid || consultandoSaldo">
+          <span class="vt-btn-fire-bg" aria-hidden="true"></span>
+          <i class="fas fa-search" *ngIf="!consultandoSaldo"></i>
+          <i class="fas fa-spinner fa-spin" *ngIf="consultandoSaldo"></i>
+          <span>BUSCAR SALDO</span>
+        </button>
+      </form>
+      <div *ngIf="saldoConsultado" class="vt-result-panel">
+        <div class="vt-result-head"><i class="fas fa-database"></i> RESULTADO</div>
+        <pre class="vt-result-json">{{ saldoConsultado | json }}</pre>
+      </div>
+    </div>
+    <div class="vt-modal-footer">
+      <button type="button" class="vt-btn vt-btn--ghost" (click)="cerrarModal()">
+        <i class="fas fa-times"></i><span>CERRAR</span>
+      </button>
+    </div>
+  </div>
+</ng-template>

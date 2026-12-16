@@ -1,0 +1,488 @@
+<div class="container-fluid ap-page hm-admin" [@fadeInRight]>
+
+  <!-- ================= Encabezado ================= -->
+  <section class="ap-hero ap-hero--gold mb-4">
+    <span class="ap-corner tl">J<br>♥</span><span class="ap-corner br">J<br>♥</span>
+    <div class="d-flex align-items-center gap-3">
+      <div class="ap-hero-icon"><i class="fas" [ngClass]="idSala ? 'fa-pen' : 'fa-plus'"></i></div>
+      <div class="min-w-0">
+        <nav class="ap-crumbs mb-1" aria-label="Ruta">
+          <span><i class="fas fa-sitemap"></i>Estructura</span><i class="fas fa-chevron-right sep"></i>
+          <span>Salas</span><i class="fas fa-chevron-right sep"></i><span class="now">{{ idSala ? 'Editar' : 'Nueva' }}</span>
+        </nav>
+        <h1 class="ap-title mb-1">{{ title }}</h1>
+        <p class="ap-sub mb-0">Captura la información requerida para el registro.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="row g-4">
+    <div class="col-12">
+      <section class="ap-panel h-100">
+        <header class="ap-panel-head">
+          <h2 class="ap-panel-title"><i class="fas fa-building"></i>Información de la Sala</h2>
+          <span class="ap-chip"><i class="fas fa-asterisk"></i>Campos obligatorios</span>
+        </header>
+        <div>
+          <form [formGroup]="salaForm" autocomplete="off">
+            <div class="col-12">
+              <!-- Sección: Información General -->
+              <div class="cs cs--red">
+                <span class="cs-suit" aria-hidden="true">♠</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-info-circle"></i></div>
+                  <h5 class="cs-title">Información General</h5>
+                  <div class="cs-line"><span aria-hidden="true">♠</span></div>
+                </div>
+                <div class="row mt-0">
+                  <div class="col-12 col-lg-3">
+                    <label class="field">
+                      <span class="field-label text-white">Nombre</span>
+                      <div class="input-sleek">
+                        <i class="fas fa-user"></i>
+                        <input formControlName="nombre" class="sleek-control" type="text"
+                          placeholder="Nombre completo" />
+                        <span class="sleek-line"></span>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-12 col-lg-3">
+                    <label class="field">
+                      <span class="field-label text-white">Nombre Comercial</span>
+                      <div class="input-sleek">
+                        <i class="fas fa-store"></i>
+                        <input formControlName="nombreComercial" class="sleek-control" type="text"
+                          placeholder="Nombre comercial" />
+                        <span class="sleek-line"></span>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-12 col-lg-3">
+                    <label class="field">
+                      <span class="field-label text-white">Cliente</span>
+                      <dx-select-box
+                        [dataSource]="listaClientes"
+                        displayExpr="text"
+                        valueExpr="id"
+                        formControlName="idCliente"
+                        placeholder="Selecciona un cliente..."
+                        searchEnabled="true"
+                        searchMode="contains"
+                        [showClearButton]="true"
+                        class="dx-select-box-custom dx-select-box-cliente">
+                      </dx-select-box>
+                    </label>
+                  </div>
+                  <div class="col-12 col-lg-3">
+                    <label class="field">
+                      <span class="field-label text-white">Descripción</span>
+                      <div class="input-sleek">
+                        <i class="fas fa-align-left"></i>
+                        <input formControlName="descripcion" class="sleek-control" type="text"
+                          placeholder="Descripción" />
+                        <span class="sleek-line"></span>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sección: Dirección -->
+              <div class="cs cs--blue">
+                <span class="cs-suit" aria-hidden="true">♦</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-map-marker-alt"></i></div>
+                  <h5 class="cs-title">Dirección del Lugar</h5>
+                  <div class="cs-line"><span aria-hidden="true">♦</span></div>
+                </div>
+                <div class="row mt-0">
+                  <div class="col-12">
+                    <label class="field">
+                      <span class="field-label text-white">Dirección</span>
+                      <div class="input-sleek">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <input formControlName="direccion" class="sleek-control" type="text"
+                          placeholder="Dirección completa" />
+                        <span class="sleek-line"></span>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-12 col-lg-3">
+                    <label class="field">
+                      <span class="field-label text-white">Estado</span>
+                      <div class="input-sleek">
+                        <i class="fas fa-map"></i>
+                        <input formControlName="estado" class="sleek-control" type="text" placeholder="Estado" />
+                        <span class="sleek-line"></span>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-12 col-lg-3">
+                    <label class="field">
+                      <span class="field-label text-white">Municipio</span>
+                      <div class="input-sleek">
+                        <i class="fas fa-city"></i>
+                        <input formControlName="municipio" class="sleek-control" type="text" placeholder="Municipio" />
+                        <span class="sleek-line"></span>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-12 col-lg-3">
+                    <label class="field">
+                      <span class="field-label text-white">Colonia</span>
+                      <div class="input-sleek">
+                        <i class="fas fa-road"></i>
+                        <input formControlName="colonia" class="sleek-control" type="text" placeholder="Colonia" />
+                        <span class="sleek-line"></span>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-12 col-lg-3">
+                    <label class="field">
+                      <span class="field-label text-white">Calle</span>
+                      <div class="input-sleek">
+                        <i class="fas fa-road"></i>
+                        <input formControlName="calle" class="sleek-control" type="text" placeholder="Calle" />
+                        <span class="sleek-line"></span>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-12 col-lg-3">
+                    <label class="field">
+                      <span class="field-label text-white">Número Exterior</span>
+                      <div class="input-sleek">
+                        <i class="fas fa-hashtag"></i>
+                        <input formControlName="numeroExterior" class="sleek-control" type="text"
+                          placeholder="No. exterior" />
+                        <span class="sleek-line"></span>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-12 col-lg-3">
+                    <label class="field">
+                      <span class="field-label text-white">Número Interior</span>
+                      <div class="input-sleek">
+                        <i class="fas fa-hashtag"></i>
+                        <input formControlName="numeroInterior" class="sleek-control" type="text"
+                          placeholder="No. interior" />
+                        <span class="sleek-line"></span>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-12 col-lg-3">
+                    <label class="field">
+                      <span class="field-label text-white">Código Postal</span>
+                      <div class="input-sleek">
+                        <i class="fas fa-mail-bulk"></i>
+                        <input maxlength="5" (keypress)="allowOnlyNumbers($event)" formControlName="codigoPostal"
+                          class="sleek-control" type="text" placeholder="Código postal" />
+                        <span class="sleek-line"></span>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-12 col-lg-3">
+                    <label class="field">
+                      <span class="field-label text-white">Referencias</span>
+                      <div class="input-sleek">
+                        <i class="fas fa-info-circle"></i>
+                        <input formControlName="referencias" class="sleek-control" type="text"
+                          placeholder="Referencias" />
+                        <span class="sleek-line"></span>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sección: Datos del Lugar -->
+              <div class="cs cs--gold">
+                <span class="cs-suit" aria-hidden="true">♣</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-building"></i></div>
+                  <h5 class="cs-title">Datos del Lugar</h5>
+                  <div class="cs-line"><span aria-hidden="true">♣</span></div>
+                </div>
+                <div class="row mt-0">
+                  <div class="col-12 col-md-4">
+                    <label class="field">
+                      <span class="field-label text-white">Metros Cuadrados</span>
+                      <div class="input-sleek">
+                        <i class="fas fa-ruler-combined"></i>
+                        <input formControlName="metrosCuadrados" class="sleek-control" type="text" placeholder="0" (keypress)="allowOnlyNumbers($event)" />
+                        <span class="sleek-line"></span>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label class="field">
+                      <span class="field-label text-white">Número de Niveles</span>
+                      <div class="input-sleek">
+                        <i class="fas fa-layer-group"></i>
+                        <input formControlName="numeroNiveles" class="sleek-control" type="text" placeholder="0" (keypress)="allowOnlyNumbers($event)" />
+                        <span class="sleek-line"></span>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label class="field">
+                      <span class="field-label text-white">Capacidad de Personas</span>
+                      <div class="input-sleek">
+                        <i class="fas fa-users"></i>
+                        <input formControlName="capacidadPersonas" class="sleek-control" type="text" placeholder="0" (keypress)="allowOnlyNumbers($event)" />
+                        <span class="sleek-line"></span>
+                      </div>
+                    </label>
+                  </div>
+                  <!-- <div class="col-12 col-md-6">
+                  <label class="field">
+                    <span class="field-label text-white">Plano Arquitectónico</span>
+                    <div class="input-sleek">
+                      <i class="fas fa-drafting-compass"></i>
+                      <input formControlName="planoArquitectonico" class="sleek-control" type="text"
+                        placeholder="Plano arquitectónico" />
+                      <span class="sleek-line"></span>
+                    </div>
+                  </label>
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="field">
+                    <span class="field-label text-white">Plano de Distribución</span>
+                    <div class="input-sleek">
+                      <i class="fas fa-project-diagram"></i>
+                      <input formControlName="planoDistribucion" class="sleek-control" type="text"
+                        placeholder="Plano distribución" />
+                      <span class="sleek-line"></span>
+                    </div>
+                  </label>
+                </div> -->
+                </div>
+              </div>
+
+              <!-- Sección: Licencia y Contrato -->
+              <div class="cs cs--pink">
+                <span class="cs-suit" aria-hidden="true">♥</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-file-contract"></i></div>
+                  <h5 class="cs-title">Licencia y Contrato</h5>
+                  <div class="cs-line"><span aria-hidden="true">♥</span></div>
+                </div>
+                <div class="row mt-0">
+                  <div class="col-12 col-md-6 col-lg-4">
+                    <label class="field">
+                      <span class="field-label text-white">Fecha de Vencimiento de Licencia</span>
+                      <dx-date-box
+                        formControlName="fechaVencimientoLicencia"
+                        type="date"
+                        displayFormat="yyyy-MM-dd"
+                        dateSerializationFormat="yyyy-MM-dd"
+                        [showClearButton]="true"
+                        [openOnFieldClick]="true"
+                        [inputAttr]="dateBoxAttr('vencimiento-licencia')"
+                        placeholder="Selecciona una fecha"
+                        class="dx-select-box-custom dx-ico dx-ico--fecha">
+                      </dx-date-box>
+                    </label>
+                  </div>
+                  <div class="col-12 col-md-6 col-lg-4">
+                    <label class="field">
+                      <span class="field-label text-white">Moneda Principal</span>
+                      <dx-select-box
+                        [dataSource]="idMonedaItems"
+                        displayExpr="text"
+                        valueExpr="id"
+                        formControlName="idMonedaPrincipal"
+                        placeholder="Seleccione una moneda"
+                        searchEnabled="false"
+                        [showClearButton]="true"
+                        class="dx-select-box-custom dx-select-box-moneda">
+                      </dx-select-box>
+                    </label>
+                  </div>
+                  <div class="col-12 col-md-6 col-lg-4">
+                    <label class="field">
+                      <span class="field-label text-white">Estatus de Licencia</span>
+                      <dx-select-box
+                        [dataSource]="idEstatusLicItems"
+                        displayExpr="text"
+                        valueExpr="id"
+                        formControlName="idEstatusLicencia"
+                        placeholder="Seleccione un estatus"
+                        searchEnabled="false"
+                        [showClearButton]="true"
+                        class="dx-select-box-custom dx-select-box-estatus">
+                      </dx-select-box>
+                    </label>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label class="field">
+                      <span class="field-label text-white">Fecha de Inicio de Contrato</span>
+                      <dx-date-box
+                        formControlName="fechaInicioContrato"
+                        type="date"
+                        displayFormat="yyyy-MM-dd"
+                        dateSerializationFormat="yyyy-MM-dd"
+                        [showClearButton]="true"
+                        [openOnFieldClick]="true"
+                        [inputAttr]="dateBoxAttr('inicio-contrato')"
+                        placeholder="Selecciona una fecha"
+                        class="dx-select-box-custom dx-ico dx-ico--fecha">
+                      </dx-date-box>
+                    </label>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label class="field">
+                      <span class="field-label text-white">Fecha de Fin de Contrato</span>
+                      <dx-date-box
+                        formControlName="fechaFinContrato"
+                        type="date"
+                        displayFormat="yyyy-MM-dd"
+                        dateSerializationFormat="yyyy-MM-dd"
+                        [showClearButton]="true"
+                        [openOnFieldClick]="true"
+                        [inputAttr]="dateBoxAttr('fin-contrato')"
+                        placeholder="Selecciona una fecha"
+                        class="dx-select-box-custom dx-ico dx-ico--fecha">
+                      </dx-date-box>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sección: Documentos -->
+            <div class="cs cs--red">
+                <span class="cs-suit" aria-hidden="true">♠</span>
+                <div class="cs-head">
+                  <div class="cs-ico"><i class="fas fa-folder-open"></i></div>
+                  <h5 class="cs-title">Documentos</h5>
+                  <div class="cs-line"><span aria-hidden="true">♠</span></div>
+                </div>
+              <div class="row g-3">
+                <div class="col-12 col-sm-6 col-xl-3">
+                  <div class="dc dc--gold" [class.is-loaded]="docTiene('logotipo')" data-campo-destino="logotipo" [class.is-drag]="logotipoDragging"
+                    (click)="openLogotipoFilePicker()" (dragover)="onLogotipoDragOver($event)"
+                    (dragleave)="onLogotipoDragLeave($event)" (drop)="onLogotipoDrop($event)">
+                    <ng-container *ngTemplateOutlet="docCuerpo; context: { k: 'logotipo', titulo: 'Logotipo', icono: 'fa-image', peso: '3 MB', accion: 'Subir logotipo' }"></ng-container>
+                    <input type="file" #logotipoFileInput accept=".jpg,.jpeg,.png,.webp" hidden (change)="onLogotipoSelected($event)" />
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                  <div class="dc dc--red" [class.is-loaded]="docTiene('licencia')" data-campo-destino="licenciaOperacion" [class.is-drag]="licenciaDragging"
+                    (click)="openLicenciaFilePicker()" (dragover)="onLicenciaDragOver($event)"
+                    (dragleave)="onLicenciaDragLeave($event)" (drop)="onLicenciaDrop($event)">
+                    <ng-container *ngTemplateOutlet="docCuerpo; context: { k: 'licencia', titulo: 'Licencia de Operación', icono: 'fa-file-signature', peso: '5 MB', accion: 'Subir licencia' }"></ng-container>
+                    <input type="file" #licenciaFileInput accept=".pdf,.jpg,.jpeg,.png,.webp" hidden (change)="onLicenciaSelected($event)" />
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                  <div class="dc dc--blue" [class.is-loaded]="docTiene('plano')" data-campo-destino="planoArquitectonico" [class.is-drag]="planoDragging"
+                    (click)="openPlanoFilePicker()" (dragover)="onPlanoDragOver($event)"
+                    (dragleave)="onPlanoDragLeave($event)" (drop)="onPlanoDrop($event)">
+                    <ng-container *ngTemplateOutlet="docCuerpo; context: { k: 'plano', titulo: 'Plano Arquitectónico', icono: 'fa-drafting-compass', peso: '3 MB', accion: 'Subir plano' }"></ng-container>
+                    <input type="file" #planoFileInput accept=".jpg,.jpeg,.png,.webp,.pdf" hidden (change)="onPlanoFileSelected($event)" />
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                  <div class="dc dc--green" [class.is-loaded]="docTiene('planoDistribucion')" data-campo-destino="planoDistribucion" [class.is-drag]="planoDistribucionDragging"
+                    (click)="openPlanoDistribucionFilePicker()" (dragover)="onPlanoDistribucionDragOver($event)"
+                    (dragleave)="onPlanoDistribucionDragLeave($event)" (drop)="onPlanoDistribucionDrop($event)">
+                    <ng-container *ngTemplateOutlet="docCuerpo; context: { k: 'planoDistribucion', titulo: 'Plano de Distribución', icono: 'fa-th-large', peso: '3 MB', accion: 'Subir plano' }"></ng-container>
+                    <input type="file" #planoDistribucionFileInput accept=".jpg,.jpeg,.png,.webp,.pdf" hidden (change)="onPlanoDistribucionFileSelected($event)" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <footer class="ap-form-foot">
+          <button (click)="regresar()" type="button" class="ap-btn ap-btn--ghost" [disabled]="loading">
+            <span class="ap-btn-icon"><i class="fas fa-arrow-left"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">Cancelar</span><span class="ap-btn-desc">Volver al listado</span></span>
+          </button>
+          <button (click)="submit()" type="button" class="ap-btn ap-btn--primary" [disabled]="loading">
+            <span class="ap-btn-icon"><i class="fas" [ngClass]="loading ? 'fa-spinner fa-spin' : 'fa-check'"></i></span>
+            <span class="ap-btn-text"><span class="ap-btn-label">{{ submitButton }}</span><span class="ap-btn-desc">{{ idSala ? 'Aplicar los cambios' : 'Registrar la sala' }}</span></span>
+          </button>
+        </footer>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Cuerpo de cada documento ================= -->
+<ng-template #docCuerpo let-k="k" let-titulo="titulo" let-icono="icono" let-peso="peso" let-accion="accion">
+  <header class="dc-head">
+    <span class="dc-ico"><i class="fas" [ngClass]="icono"></i></span>
+    <span class="dc-title">{{ titulo }}</span>
+    <span class="dc-peso">{{ peso }}</span>
+  </header>
+
+  <!-- Sin archivo -->
+  <div class="dc-stage dc-stage--vacio" *ngIf="!docTiene(k); else conArchivo">
+    <span class="dc-orb"><i class="fas fa-cloud-upload-alt"></i></span>
+    <span class="dc-main">{{ accion }}</span>
+    <span class="dc-sub">Arrastra o haz clic · JPG/PNG/WEBP/PDF</span>
+    <span class="dc-cta">Seleccionar<i class="fas fa-arrow-right"></i></span>
+  </div>
+
+  <!-- Con archivo -->
+  <ng-template #conArchivo>
+    <button type="button" class="dc-stage dc-stage--lleno" (click)="verDoc(k, titulo, $event)" [attr.aria-label]="'Ver ' + titulo">
+      <img *ngIf="docTipo(k) === 'image' && docFuente(k); else noImagen" class="dc-img" [src]="docFuente(k)" [alt]="titulo" />
+      <ng-template #noImagen>
+        <span class="dc-placeholder"><i class="fas" [ngClass]="docTipo(k) === 'pdf' ? 'fa-file-pdf' : 'fa-file'"></i></span>
+        <iframe *ngIf="docTipo(k) === 'pdf' && docMiniatura(k) as mini" class="dc-pdf" [src]="mini" [title]="titulo" tabindex="-1"></iframe>
+      </ng-template>
+      <span class="dc-tipo">{{ docTipo(k) === 'image' ? 'imagen' : docTipo(k) === 'pdf' ? 'pdf' : 'archivo' }}</span>
+      <span class="dc-veil"><span class="dc-ver"><i class="fas fa-eye"></i>Ver</span></span>
+    </button>
+    <div class="dc-foot" (click)="$event.stopPropagation()">
+      <span class="dc-nombre" [title]="docNombre(k)"><i class="fas fa-check-circle"></i><span>{{ docNombre(k) }}</span></span>
+      <div class="dc-acciones">
+        <button type="button" class="dc-btn" (click)="docSeleccionar(k)"><i class="fas fa-sync-alt"></i>Reemplazar</button>
+        <button type="button" class="dc-btn dc-btn--quitar" (click)="docQuitar(k, $event)"><i class="fas fa-trash"></i>Eliminar</button>
+      </div>
+    </div>
+  </ng-template>
+</ng-template>
+
+<!-- ================= Modal de vista previa ================= -->
+<div class="dm-fondo" *ngIf="docModal as m" (click)="cerrarDoc()">
+  <div class="dm" role="dialog" aria-modal="true" [attr.aria-label]="m.titulo" (click)="$event.stopPropagation()">
+    <header class="dm-head">
+      <span class="dm-ico"><i class="fas" [ngClass]="m.tipo === 'image' ? 'fa-image' : 'fa-file-pdf'"></i></span>
+      <div class="dm-textos">
+        <h3 class="dm-titulo">{{ m.titulo }}</h3>
+        <span class="dm-nombre">{{ m.nombre }}</span>
+      </div>
+      <button type="button" class="dm-cerrar" (click)="cerrarDoc()" aria-label="Cerrar"><i class="fas fa-times"></i></button>
+    </header>
+    <div class="dm-cuerpo">
+      <img *ngIf="m.tipo === 'image' && m.src" class="dm-img" [src]="m.src" [alt]="m.titulo" />
+      <iframe *ngIf="m.tipo === 'pdf' && m.seguro" class="dm-pdf" [src]="m.seguro" [title]="m.titulo"></iframe>
+      <div *ngIf="(m.tipo !== 'image' && m.tipo !== 'pdf') || !m.src" class="dm-vacio">
+        <i class="fas fa-file"></i>
+        <span>Este archivo no se puede previsualizar aquí.</span>
+      </div>
+    </div>
+    <footer class="dm-pie">
+      <a *ngIf="m.src" class="dm-abrir" [href]="m.src" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i>Abrir en otra pestaña</a>
+      <button type="button" class="dm-listo" (click)="cerrarDoc()">Cerrar</button>
+    </footer>
+  </div>
+</div>
+
+<app-form-preview
+  [open]="previewOpen"
+  entity="Sala"
+  icon="fas fa-building"
+  [editing]="!!idSala"
+  [name]="salaForm.value.nombre"
+  [subtitle]="salaForm.value.nombreComercial"
+  [image]="previewLogo"
+  [badges]="previewBadges"
+  [sections]="previewSections"
+  (confirmar)="confirmarVistaPrevia()"
+  (regresar)="cerrarVistaPrevia()">
+</app-form-preview>

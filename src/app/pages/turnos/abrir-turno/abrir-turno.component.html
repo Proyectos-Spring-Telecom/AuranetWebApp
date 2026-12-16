@@ -1,0 +1,136 @@
+<div class="container-fluid" [@fadeInRight]>
+    <div class="row">
+        <div class="col-12">
+            <div class="title-banner-card shadow-sm">
+                <div class="title-banner-content d-flex align-items-center justify-content-between flex-wrap p-1 pb-0">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="title-icon">
+                            <i class="fas fa-door-open"></i>
+                        </div>
+                        <div>
+                            <h4 class="title-title">Abrir Turno de Caja</h4>
+                            <p class="title-subtitle">
+                                Complete los campos para abrir un nuevo turno
+                            </p>
+                        </div>
+                    </div>
+                    <div class="title-actions">
+                        <div class="title-buttons">
+                            <button type="button" (click)="cancelar()" class="btn-title btn-title--secondary">
+                                <i class="fas fa-arrow-left"></i>
+                                <span>Volver</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-3 gy-4">
+                <div class="col-12">
+                    <div class="card-form">
+                        <div class="card-form-header">
+                            <div class="action-icon-wrapper">
+                                <div class="action-icon action-icon-success">
+                                    <i class="fas fa-door-open"></i>
+                                </div>
+                            </div>
+                            <h4 class="action-title">Abrir Nuevo Turno</h4>
+                            <div class="form-indication">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Llena los campos para abrir el turno. Selecciona la caja, bóveda y registra el fondo inicial</span>
+                            </div>
+                        </div>
+                        <div class="card-form-body">
+                            <form [formGroup]="abrirTurnoForm">
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-6">
+                                        <label class="field">
+                                            <span class="field-label text-white">
+                                                <i class="fas fa-cash-register"></i>
+                                                Caja *
+                                            </span>
+                                            <dx-select-box
+                                                [dataSource]="listaCajas"
+                                                displayExpr="text"
+                                                valueExpr="id"
+                                                formControlName="idCaja"
+                                                placeholder="Selecciona una caja..."
+                                                searchEnabled="true"
+                                                searchMode="contains"
+                                                [showClearButton]="true"
+                                                class="dx-select-box-custom dx-select-box-caja">
+                                            </dx-select-box>
+                                            <div *ngIf="listaCajas.length === 0" class="text-muted small mt-1">No hay cajas disponibles. Las cajas no están abiertas.</div>
+                                            <small *ngIf="listaCajas.length > 0" class="form-text-hint">Elige la caja donde vas a trabajar</small>
+                                        </label>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="field">
+                                            <span class="field-label text-white">
+                                                <i class="fas fa-toggle-on"></i>
+                                                Estatus Turno *
+                                            </span>
+                                            <dx-select-box
+                                                [dataSource]="listaEstatusTurno"
+                                                displayExpr="text"
+                                                valueExpr="id"
+                                                formControlName="idEstatusTurno"
+                                                placeholder="Selecciona un estatus..."
+                                                searchEnabled="true"
+                                                searchMode="contains"
+                                                [showClearButton]="true"
+                                                class="dx-select-box-custom dx-select-box-estatus">
+                                            </dx-select-box>
+                                            <small class="form-text-hint">Tipo de turno que vas a abrir</small>
+                                        </label>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="field">
+                                            <span class="field-label text-white">
+                                                <i class="fas fa-wallet"></i>
+                                                Bóveda *
+                                            </span>
+                                            <dx-select-box
+                                                [dataSource]="listaTesoreria"
+                                                displayExpr="text"
+                                                valueExpr="id"
+                                                formControlName="idTesoreria"
+                                                placeholder="Selecciona una bóveda..."
+                                                searchEnabled="true"
+                                                searchMode="contains"
+                                                [showClearButton]="true"
+                                                class="dx-select-box-custom dx-select-box-boveda">
+                                            </dx-select-box>
+                                            <small class="form-text-hint">Bóveda asociada a esta caja</small>
+                                        </label>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="field">
+                                            <span class="field-label text-white">
+                                                <i class="fas fa-money-bill-wave"></i>
+                                                Fondo Inicial *
+                                            </span>
+                                            <div class="input-sleek">
+                                                <i class="fas fa-dollar-sign"></i>
+                                                <input class="sleek-control" type="text" inputmode="decimal" autocomplete="off" placeholder="0" (input)="onMontoFondoInicialInput($event)" (blur)="onMontoFondoInicialBlur($event)" />
+                                                <span class="sleek-line"></span>
+                                            </div>
+                                            <small class="form-text-hint">Dinero inicial que tiene la caja</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="card-form-footer">
+                            <button type="button" class="btn btn-secondary" (click)="cancelar()">
+                                <i class="fas fa-times"></i> Cancelar
+                            </button>
+                            <button type="button" class="btn btn-abrir-turno-page" (click)="guardarAbrirTurno()" [disabled]="abrirTurnoForm.invalid">
+                                <i class="fas fa-check"></i> Abrir Turno
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
